@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<title>GameForge AI — Estúdio</title>
+<style>
+:root{--bg:#080c16;--panel:#101827;--panel2:#141f31;--line:#26344a;--muted:#8ea0ba;--txt:#eef4ff;--a:#8b5cf6;--b:#22d3ee;--green:#34d399;--orange:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#24305c 0,transparent 38%),var(--bg);color:var(--txt);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#172338;border-radius:11px;padding:10px 13px}button:hover{border-color:#7185ad;background:#1d2c45}.primary{background:linear-gradient(100deg,#7048e8,#2563eb);border:0;font-weight:700}.primary:hover{filter:brightness(1.12)}.quiet{background:transparent}.tag{font-size:11px;color:#c4b5fd;background:#35266a;padding:4px 8px;border-radius:99px}.muted{color:var(--muted)}.small{font-size:12px}.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{border-right:1px solid var(--line);background:#0b1220;padding:20px 14px;display:flex;flex-direction:column;gap:20px}.brand{display:flex;align-items:center;gap:11px;padding:5px 8px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#8b5cf6,#06b6d4);display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 8px 30px #6d28d955}.brand b{font-size:16px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}.nav{display:grid;gap:6px}.nav button{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border-color:transparent;color:#aab9d0}.nav button.active{background:#1b2940;color:white;border-color:#304363}.nav .ico{width:22px;text-align:center;font-size:17px}.sidebottom{margin-top:auto;border:1px solid var(--line);background:#101a2b;border-radius:14px;padding:13px}.main{min-width:0}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0a1020cc;position:sticky;top:0;z-index:3;backdrop-filter:blur(16px)}.top .right{display:flex;align-items:center;gap:10px}.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#22d3ee);display:grid;place-items:center;font-weight:800}.content{max-width:1440px;margin:auto;padding:28px}.welcome{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}.welcome h1{font-size:clamp(25px,4vw,36px);line-height:1.1;margin:7px 0}.welcome p{color:var(--muted);margin:0}.eyebrow{color:#a5b4fc;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.stat,.card{background:linear-gradient(145deg,#121d2f,#0e1726);border:1px solid var(--line);border-radius:17px}.stat{padding:16px}.stat strong{display:block;font-size:24px;margin-top:5px}.stat span{color:var(--muted);font-size:12px}.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.card{padding:18px;min-width:0}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.card h2{font-size:16px;margin:0}.project{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid #26364d;border-radius:13px;background:#111c2d;margin-top:10px}.thumb{width:64px;height:64px;flex:none;border-radius:12px;background:linear-gradient(145deg,#183c56,#51328b);display:grid;place-items:center;font-size:28px}.project b{display:block}.project .meta{font-size:11px;color:var(--muted);margin-top:3px}.project button{margin-left:auto;white-space:nowrap}.feature{padding:17px;border:1px solid #33415b;border-radius:14px;background:radial-gradient(circle at 90% 0,#39307066,transparent 40%),#121e31}.feature h3{margin:6px 0}.feature p{color:var(--muted);font-size:12px;margin:0 0 13px}.feature .actions{display:flex;gap:8px;flex-wrap:wrap}.page{display:none}.page.active{display:block}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:16px}.preview{background:#070b13;border:1px solid #31405b;border-radius:16px;padding:14px}.previewtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.screenwrap{display:grid;place-items:center;min-height:400px;background:radial-gradient(circle at 50% 35%,#263b56,#0b1322 65%);border-radius:12px;padding:18px}.screen{width:min(100%,560px);aspect-ratio:16/9;background:linear-gradient(160deg,#173e52,#25385a 48%,#17213a);border:3px solid #52637e;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;overflow:hidden;transition:all .2s}.screen.portrait{width:min(100%,260px);aspect-ratio:9/16}.sun{position:absolute;width:90px;height:90px;border-radius:50%;background:#f7c76b;filter:blur(1px);top:12%;right:17%;box-shadow:0 0 55px #f7c76b88}.mount{position:absolute;bottom:0;width:100%;height:48%;background:linear-gradient(140deg,#203d46,#172a37);clip-path:polygon(0 35%,18% 0,35% 45%,58% 5%,78% 45%,100% 12%,100% 100%,0 100%)}.screen h3{z-index:1;font-size:clamp(17px,3vw,26px);text-shadow:0 3px 12px #000;margin:0}.screen .hint{z-index:1;color:#dce8f5;font-size:11px;margin-top:7px}.panelstack{display:grid;gap:14px;align-content:start}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:#b9c7dc}.field input,.field select,.field textarea{width:100%;background:#0b1423;color:var(--txt);border:1px solid #34445e;border-radius:10px;padding:10px}.field textarea{min-height:75px;resize:vertical}.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.selected{background:#44318a;border-color:#8b5cf6}.chatbox{height:290px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b1422;display:flex;flex-direction:column;gap:10px}.bubble{padding:10px 12px;border-radius:12px;max-width:92%;font-size:12px}.ai{background:#1a2940;align-self:flex-start}.user{background:#49358c;align-self:flex-end}.chatinput{display:flex;gap:7px;margin-top:9px}.chatinput input{min-width:0;flex:1;background:#0b1423;color:white;border:1px solid #34445e;border-radius:10px;padding:10px}.assetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.asset{border:1px solid var(--line);background:#111c2d;border-radius:13px;padding:13px}.asset .symbol{font-size:27px;margin-bottom:8px}.asset b{display:block;font-size:12px;overflow-wrap:anywhere}.asset small{color:var(--muted)}.notice{border:1px solid #5b4a23;background:#302716;color:#f8df9a;border-radius:12px;padding:12px;font-size:12px}.historyrow{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.hidden{display:none!important}footer{color:#71819b;text-align:center;padding:28px 0 10px;font-size:11px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:5;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}.brand{padding:2px 5px}.brand small,.sidebottom{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;padding:8px 10px;font-size:12px}.nav .ico{width:auto}.top{height:52px;padding:0 14px}.content{padding:18px 13px}.welcome{display:block}.welcome .primary{margin-top:14px}.grid2,.workspace{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:19px}.screenwrap{min-height:330px}}
+@media(max-width:430px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.project{flex-wrap:wrap}.project button{margin-left:78px}.toolbar button{font-size:11px;padding:8px}.screenwrap{min-height:280px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">G</div><div><b>GameForge AI</b><small>GAME CREATION STUDIO</small></div></div>
+  <nav class="nav">
+    <button class="active" data-page="home"><span class="ico">⌂</span>Início</button>
+    <button data-page="studio"><span class="ico">▣</span>Estúdio</button>
+    <button data-page="assistant"><span class="ico">✧</span>Assistente IA</button>
+    <button data-page="library"><span class="ico">▤</span>Biblioteca</button>
+    <button data-page="history"><span class="ico">◷</span>Histórico</button>
+  </nav>
+  <div class="sidebottom"><div class="small muted">VERSÃO DE PROTÓTIPO</div><b>Primeiro projeto</b><p class="small muted">Base visual e fluxos locais para evoluir.</p><span class="tag">Preview 0.1</span></div>
+</aside>
+<main class="main">
+<header class="top"><div class="muted small">Workspace <b style="color:white">/ Meu estúdio</b></div><div class="right"><span class="tag">Modo demonstração</span><div class="avatar">P</div></div></header>
+<div class="content">
+<section id="home" class="page active">
+ <div class="welcome"><div><div class="eyebrow">Seu laboratório de criação</div><h1>Transforme ideias em jogos.</h1><p>Crie, organize, teste e evolua seus projetos em um só lugar.</p></div><button class="primary" onclick="go('studio')">＋ Abrir estúdio</button></div>
+ <div class="stats"><div class="stat"><span>Projetos</span><strong id="projectCount">1</strong><span>neste espaço</span></div><div class="stat"><span>Assets importados</span><strong id="assetCount">0</strong><span>biblioteca compartilhada</span></div><div class="stat"><span>Orientações</span><strong>3</strong><span>vertical · horizontal · adaptável</span></div></div>
+ <div class="grid2">
+  <div class="card"><div class="cardhead"><h2>Seus projetos</h2><button class="quiet small" onclick="go('studio')">Ver estúdio →</button></div>
+   <div class="project"><div class="thumb">🏰</div><div><b>Projeto de demonstração</b><div class="meta">Web · Paisagem · Rascunho</div></div><button onclick="go('studio')">Abrir</button></div>
+   <div class="project"><div class="thumb">＋</div><div><b>Novo universo</b><div class="meta">Comece com uma ideia</div></div><button onclick="newProject()">Criar</button></div>
+  </div>
+  <div class="card"><div class="cardhead"><h2>Comece por aqui</h2><span class="tag">Fluxo inicial</span></div>
+   <div class="feature"><div class="eyebrow">Workspace criativo</div><h3>Um estúdio feito para crescer</h3><p>Escolha engine, orientação, envie referências e teste a prévia. A conexão com modelos de IA e compilação será adicionada nas próximas etapas.</p><div class="actions"><button class="primary" onclick="go('studio')">Configurar projeto</button><button onclick="go('library')">Importar assets</button></div></div>
+  </div>
+ </div>
+</section>
+<section id="studio" class="page">
+ <div class="welcome"><div><div class="eyebrow">Área de desenvolvimento</div><h1>Estúdio</h1><p>Configure o projeto e acompanhe uma prévia responsiva.</p></div><div class="toolbar"><button onclick="saveState()">Salvar configuração</button><button class="primary" onclick="go('assistant')">✧ Conversar com IA</button></div></div>
+ <div class="workspace">
+  <div class="preview"><div class="previewtop"><b>Pré-visualização</b><div class="toolbar"><button id="landBtn" class="selected" onclick="setOrientation('landscape')">▰ Deitado</button><button id="portBtn" onclick="setOrientation('portrait')">▯ Em pé</button></div></div>
+   <div class="screenwrap"><div id="gameScreen" class="screen"><div class="sun"></div><div class="mount"></div><h3 id="previewTitle">Seu próximo jogo começa aqui</h3><div class="hint">Prévia visual demonstrativa</div></div></div>
+   <div class="small muted" style="margin-top:10px">A prévia atual demonstra proporções e layout; ainda não executa um jogo real.</div>
+  </div>
+  <div class="panelstack">
+   <div class="card"><div class="cardhead"><h2>Configurações</h2><span class="tag">Projeto</span></div>
+    <div class="field"><label>Nome do jogo</label><input id="gameName" value="Projeto de demonstração" oninput="updatePreview()"></div>
+    <div class="field"><label>Engine</label><select id="engine"><option>Web — HTML / Three.js / Phaser</option><option>Godot — 2D</option><option>Godot — 3D</option></select></div>
+    <div class="field"><label>Orientação</label><select id="orientation" onchange="setOrientation(this.value)"><option value="landscape">Horizontal (16:9)</option><option value="portrait">Vertical (9:16)</option><option value="adaptive">Adaptável</option></select></div>
+    <div class="field"><label>Perfil de desempenho</label><select><option>Equilibrado — recomendado para celular</option><option>Econômico — celulares modestos</option><option>Qualidade — aparelhos mais potentes</option></select></div>
+    <button class="primary" style="width:100%" onclick="saveState()">Salvar configurações</button>
+   </div>
+   <div class="notice">⚙️ A IA de criação, geração de modelos 3D e exportação APK ainda precisam ser conectadas ao backend. Este protótipo não simula essas funções como se já estivessem prontas.</div>
+  </div>
+ </div>
+</section>
+<section id="assistant" class="page">
+ <div class="welcome"><div><div class="eyebrow">Copiloto do projeto</div><h1>Assistente IA</h1><p>Perguntas não devem alterar arquivos nem consumir créditos de desenvolvimento.</p></div><span class="tag">Demonstração de intenção</span></div>
+ <div class="grid2">
+  <div class="card"><div class="cardhead"><h2>Conversa do projeto</h2><span class="tag">Modo conversa</span></div>
+   <div class="chatbox" id="chat"><div class="bubble ai">Olá! Posso responder perguntas sobre o projeto. Nesta versão, as respostas são demonstrativas e não modifico arquivos.</div></div>
+   <div class="chatinput"><input id="chatText" placeholder="Pergunte algo sobre o projeto..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Enviar</button></div>
+  </div>
+  <div class="card"><h2>Regra de segurança</h2><p class="muted small">A mensagem é classificada antes de qualquer operação de desenvolvimento.</p>
+   <div class="field"><label>Exemplo para testar a intenção</label><textarea id="intentText" placeholder="Ex.: Você consegue adicionar um inventário?"></textarea></div>
+   <button onclick="classifyIntent()">Analisar intenção</button>
+   <div id="intentResult" class="notice" style="margin-top:12px">Nenhuma ação será executada nesta demonstração.</div>
+   <p class="small muted">Se a frase for ambígua, a IA deve perguntar se você quer apenas conversar ou realmente alterar o jogo. Execuções reais exigirão confirmação, estimativa de custo e checkpoint.</p>
+  </div>
+ </div>
+</section>
+<section id="library" class="page">
+ <div class="welcome"><div><div class="eyebrow">Recursos reutilizáveis</div><h1>Biblioteca compartilhada</h1><p>Importe uma vez e organize assets para reutilizar em vários jogos.</p></div><button class="primary" onclick="document.getElementById('assetInput').click()">＋ Importar arquivos</button></div>
+ <div class="card"><div class="notice">Os arquivos selecionados ficam apenas nesta sessão do navegador. Para biblioteca permanente, armazenamento seguro e sincronização entre projetos, será necessário conectar o backend.</div><input id="assetInput" type="file" multiple accept="audio/*,.glb,.gltf,.obj,.fbx,image/png,image/jpeg,image/webp" hidden onchange="addAssets(this.files)">
+  <div class="field"><label>Filtrar biblioteca</label><input id="assetFilter" placeholder="Buscar por nome..." oninput="filterAssets()"></div>
+  <div class="assetgrid" id="assetGrid"><div class="asset"><div class="symbol">🎧</div><b>Áudios</b><small>MP3 · WAV · OGG</small></div><div class="asset"><div class="symbol">🧊</div><b>Modelos 3D</b><small>GLB · glTF · OBJ · FBX</small></div><div class="asset"><div class="symbol">🖼️</div><b>Imagens</b><small>PNG · JPG · WebP</small></div></div>
+ </div>
+</section>
+<section id="history" class="page">
+ <div class="welcome"><div><div class="eyebrow">Rastreabilidade</div><h1>Histórico</h1><p>Registro local de configurações e atividades desta demonstração.</p></div><button onclick="saveState()">＋ Registrar estado</button></div>
+ <div class="card"><div id="historyList"><div class="historyrow"><span>Protótipo aberto pela primeira vez</span><span class="muted small">Agora</span></div></div></div>
+</section>
+<footer>GameForge AI · Protótipo inicial de interface · 2026</footer>
+</div>
+</main>
+</div>
+<script>
+const pages=[...document.querySelectorAll('.page')];
+function go(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function setOrientation(v){if(v==='adaptive')v=window.innerWidth<650?'portrait':'landscape';document.getElementById('gameScreen').classList.toggle('portrait',v==='portrait');document.getElementById('landBtn').classList.toggle('selected',v==='landscape');document.getElementById('portBtn').classList.toggle('selected',v==='portrait');const sel=document.getElementById('orientation');if(sel.value!==v && sel.value!=='adaptive')sel.value=v;addHistory('Orientação de prévia: '+v)}
+function updatePreview(){document.getElementById('previewTitle').textContent=document.getElementById('gameName').value||'Seu próximo jogo começa aqui'}
+function addHistory(s){const row=document.createElement('div');row.className='historyrow';const a=document.createElement('span');a.textContent=s;const b=document.createElement('span');b.className='muted small';b.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});row.append(a,b);document.getElementById('historyList').prepend(row)}
+function saveState(){const state={name:document.getElementById('gameName').value,engine:document.getElementById('engine').value,orientation:document.getElementById('orientation').value};try{localStorage.setItem('gf-demo-state',JSON.stringify(state));}catch(e){}addHistory('Configurações salvas neste navegador');alert('Configurações salvas localmente neste navegador.')}
+function newProject(){document.getElementById('gameName').value='Novo projeto';updatePreview();go('studio');addHistory('Novo projeto de demonstração iniciado')}
+function sendChat(){const input=document.getElementById('chatText'),v=input.value.trim();if(!v)return;const chat=document.getElementById('chat');const u=document.createElement('div');u.className='bubble user';u.textContent=v;chat.append(u);const a=document.createElement('div');a.className='bubble ai';a.textContent='Esta é uma resposta demonstrativa. A integração real vai consultar os dados do projeto sem modificar arquivos. Se você quiser que eu faça uma alteração, descreva a mudança como uma ordem de desenvolvimento.';chat.append(a);input.value='';chat.scrollTop=chat.scrollHeight}
+function classifyIntent(){const v=document.getElementById('intentText').value.toLowerCase();let msg='Intenção incerta: perguntar ao usuário se deseja apenas uma explicação ou uma alteração.';if(/^(como|qual|quais|por que|porque|o que|quando|onde|você consegue|da para|dá para)/.test(v))msg='Provável pergunta: responder sem tocar nos arquivos e sem iniciar execução.';if(/(crie|criar|adicione|adicionar|atualize|atualizar|mude|modifique|construa|implemente|remova|corrija)/.test(v))msg='Provável ordem de desenvolvimento: preparar plano, estimar custo e pedir confirmação antes de executar.';document.getElementById('intentResult').textContent=msg}
+let assets=[];
+function addAssets(files){for(const f of files){assets.push({name:f.name,size:f.size,type:f.type||'arquivo'});const d=document.createElement('div');d.className='asset';const ext=f.name.split('.').pop().toLowerCase();const icon=['mp3','wav','ogg'].includes(ext)?'🎧':['glb','gltf','obj','fbx'].includes(ext)?'🧊':['png','jpg','jpeg','webp'].includes(ext)?'🖼️':'📦';const b=document.createElement('b');b.textContent=f.name;const sm=document.createElement('small');sm.textContent=(f.size/1024/1024).toFixed(2)+' MB · '+ext.toUpperCase();d.innerHTML='<div class="symbol">'+icon+'</div>';d.append(b,sm);document.getElementById('assetGrid').append(d)}document.getElementById('assetCount').textContent=assets.length;addHistory(files.length+' arquivo(s) selecionado(s) para a biblioteca')}
+function filterAssets(){const q=document.getElementById('assetFilter').value.toLowerCase();document.querySelectorAll('#assetGrid .asset').forEach(a=>a.classList.toggle('hidden',!a.textContent.toLowerCase().includes(q)))}
+try{const s=JSON.parse(localStorage.getItem('gf-demo-state')||'null');if(s){document.getElementById('gameName').value=s.name;document.getElementById('engine').value=s.engine;document.getElementById('orientation').value=s.orientation;updatePreview();setOrientation(s.orientation)}}catch(e){}
+</script>
+</body></html>
