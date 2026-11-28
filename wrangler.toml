@@ -7,3 +7,6 @@ GROQ_MODEL = "openai/gpt-oss-120b"
 
 # Configure GROQ_API_KEY como Secret no painel ou via CLI:
 # npx wrangler secret put GROQ_API_KEY
+
+# Opcional: limite de tokens da resposta da IA (padrão 6000). Reduza se a Groq acusar limite de tokens por minuto.
+# MAX_TOKENS = "6000"   (coloque dentro de [vars] se quiser usar)
