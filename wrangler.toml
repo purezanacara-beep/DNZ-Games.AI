@@ -1,0 +1,9 @@
+name = "dnz-games-ai-worker"
+main = "worker.js"
+compatibility_date = "2025-05-01"
+
+[vars]
+GROQ_MODEL = "llama-3.3-70b-versatile"
+
+# Configure GROQ_API_KEY como Secret no painel ou via CLI:
+# npx wrangler secret put GROQ_API_KEY
