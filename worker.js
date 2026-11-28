@@ -1,218 +1,186 @@
-/**
- * DNZ Games.AI V2 — Backend Worker para Groq API
- * Rota principal: POST /api/chat
- *
- * SEGURANÇA:
- * - Configure GROQ_API_KEY exclusivamente como Secret no ambiente do servidor
- *   (ex.: Cloudflare Workers -> Variables and Secrets -> GROQ_API_KEY).
- * - Nunca coloque chaves de API no index.html nem no GitHub.
- */
 
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const ALLOWED_ORIGIN = "https://purezanacara-beep.github.io";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODEL = "llama-3.3-70b-versatile";
 
-function buildCorsHeaders(request) {
-  const origin = request.headers.get("Origin") || "*";
+function corsHeaders(origin) {
   return {
-    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin",
+    "Content-Type": "application/json",
+    "Vary": "Origin"
   };
 }
 
-function jsonResponse(data, status = 200, extraHeaders = {}) {
+function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      ...extraHeaders,
-    },
+    headers: corsHeaders(origin)
   });
 }
 
-function buildSystemPrompt(projectContext) {
-  const ctxText = projectContext
-    ? JSON.stringify(projectContext).slice(0, 3500)
-    : "{}";
+function cleanHistory(history) {
+  if (!Array.isArray(history)) return [];
 
-  return [
-    "Você é o assistente técnico do DNZ Games.AI V2, focado em criação e prototipagem de jogos em celulares e web.",
-    "Seja claro, objetivo, prático e responda em português do Brasil.",
-    "Não afirme que o app compila APK nativo ou gera modelos 3D pesados sozinho se isso não existir no contexto.",
-    "Quando o usuário pedir alterações de cena, objetos, regras ou estrutura do jogo, explique o plano com clareza.",
-    "Opcionalmente, se fizer sentido sugerir objetos para a cena do protótipo web, inclua ao final um bloco JSON válido delimitado por ```json-scene ... ``` com o formato:",
-    '{"summary":"resumo curto","entities":[{"name":"Nome","category":"Personagens e NPCs","kind":"player|npc|enemy|tree|structure|weapon|vehicle|prop","x":120,"y":180,"color":"#22d3ee","behavior":"patrol|idle|follow|static"}]}',
-    "Contexto atual do projeto: " + ctxText,
-  ].join("\n");
+  return history
+    .filter(item =>
+      item &&
+      (item.role === "user" || item.role === "assistant") &&
+      typeof item.content === "string"
+    )
+    .slice(-20)
+    .map(item => ({
+      role: item.role,
+      content: item.content.slice(0, 12000)
+    }));
 }
 
 export default {
   async fetch(request, env) {
-    const corsHeaders = buildCorsHeaders(request);
+    const origin = request.headers.get("Origin") || "";
+
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return new Response("Origin não permitido", { status: 403 });
+    }
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(origin)
+      });
     }
 
     const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, "") || "/";
 
-    if (request.method === "GET" && (path === "/" || path === "/api/health" || path === "/api/chat")) {
-      return jsonResponse(
-        {
+    if (request.method === "GET") {
+      if (
+        url.pathname === "/" ||
+        url.pathname === "/api/health" ||
+        url.pathname === "/api/chat"
+      ) {
+        return json({
           ok: true,
           service: "DNZ Games.AI V2 Groq Worker",
           route: "/api/chat",
-          configured: Boolean(env && env.GROQ_API_KEY),
-          timestamp: new Date().toISOString(),
-        },
-        200,
-        corsHeaders
-      );
+          configured: Boolean(env.GROQ_API_KEY),
+          timestamp: new Date().toISOString()
+        }, 200, origin);
+      }
     }
 
-    if (path !== "/api/chat") {
-      return jsonResponse(
-        { ok: false, error: "Rota não encontrada. Utilize /api/chat." },
-        404,
-        corsHeaders
-      );
+    if (url.pathname !== "/api/chat") {
+      return json({
+        ok: false,
+        error: "Rota não encontrada."
+      }, 404, origin);
     }
 
     if (request.method !== "POST") {
-      return jsonResponse(
-        { ok: false, error: "Método não permitido. Use POST em /api/chat." },
-        405,
-        corsHeaders
-      );
+      return json({
+        ok: false,
+        error: "Método não permitido."
+      }, 405, origin);
     }
 
-    if (!env || !env.GROQ_API_KEY || String(env.GROQ_API_KEY).trim() === "") {
-      return jsonResponse(
-        {
+    if (!env.GROQ_API_KEY) {
+      return json({
+        ok: false,
+        error: "Chave GROQ_API_KEY não configurada."
+      }, 500, origin);
+    }
+
+    try {
+      const body = await request.json();
+
+      const message = String(body.message || "").trim();
+
+      if (!message) {
+        return json({
           ok: false,
-          code: "MISSING_API_KEY",
-          error:
-            "GROQ_API_KEY não configurada no ambiente do servidor. Adicione GROQ_API_KEY como Secret no Worker.",
-        },
-        503,
-        corsHeaders
-      );
-    }
-
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonResponse(
-        { ok: false, error: "JSON inválido no corpo da requisição." },
-        400,
-        corsHeaders
-      );
-    }
-
-    const userMessage = typeof body.message === "string" ? body.message.trim() : "";
-    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-    const projectContext = body.projectContext || null;
-    const intent = typeof body.intent === "string" ? body.intent : "unknown";
-
-    if (!userMessage) {
-      return jsonResponse(
-        { ok: false, error: "O campo 'message' é obrigatório." },
-        400,
-        corsHeaders
-      );
-    }
-
-    const messages = [{ role: "system", content: buildSystemPrompt(projectContext) }];
-
-    for (const item of history) {
-      if (
-        item &&
-        (item.role === "user" || item.role === "assistant") &&
-        typeof item.content === "string" &&
-        item.content.trim()
-      ) {
-        messages.push({
-          role: item.role,
-          content: item.content.trim().slice(0, 2000),
-        });
+          error: "Mensagem vazia."
+        }, 400, origin);
       }
-    }
 
-    const lastMsg = messages[messages.length - 1];
-    if (!lastMsg || lastMsg.role !== "user" || lastMsg.content !== userMessage) {
-      messages.push({ role: "user", content: userMessage.slice(0, 3000) });
-    }
+      const history = cleanHistory(body.history);
 
-    const model =
-      (env && typeof env.GROQ_MODEL === "string" && env.GROQ_MODEL.trim()) ||
-      DEFAULT_MODEL;
+      // Remove a mensagem atual do histórico para evitar duplicação.
+      const previousMessages = history.filter(
+        item => !(item.role === "user" && item.content === message)
+      );
 
-    try {
-      const groqRes = await fetch(GROQ_API_URL, {
+      const projectContext = body.projectContext
+        ? String(body.projectContext).slice(0, 12000)
+        : "";
+
+      const intent = String(body.intent || "chat").slice(0, 100);
+
+      const systemPrompt = `
+Você é a DNZ Games.AI V2, uma inteligência artificial especializada
+em criação e desenvolvimento de jogos.
+
+Ajude o usuário a criar jogos, planejar sistemas, encontrar erros,
+explicar códigos e desenvolver projetos.
+
+Seja clara, objetiva e não afirme que modificou arquivos ou executou
+ações que realmente não realizou.
+
+Quando receber contexto de um projeto, utilize-o nas respostas.
+Intenção atual: ${intent}
+${projectContext ? "\nContexto do projeto:\n" + projectContext : ""}
+`;
+
+      const messages = [
+        { role: "system", content: systemPrompt },
+        ...previousMessages,
+        { role: "user", content: message }
+      ];
+
+      const response = await fetch(GROQ_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + String(env.GROQ_API_KEY).trim(),
+          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model,
+          model: MODEL,
           messages,
-          temperature: intent === "question" ? 0.4 : 0.65,
-          max_tokens: 900,
-        }),
+          temperature: 0.7,
+          max_tokens: 3000
+        })
       });
 
-      const rawText = await groqRes.text();
-      let groqData = null;
-      try {
-        groqData = JSON.parse(rawText);
-      } catch {
-        groqData = null;
-      }
+      const result = await response.json();
 
-      if (!groqRes.ok) {
-        const providerMsg =
-          groqData?.error?.message ||
-          `Erro na resposta da API Groq (HTTP ${groqRes.status}).`;
-        return jsonResponse(
-          {
-            ok: false,
-            code: "GROQ_UPSTREAM_ERROR",
-            error: providerMsg,
-          },
-          groqRes.status >= 400 && groqRes.status < 600 ? groqRes.status : 502,
-          corsHeaders
-        );
-      }
-
-      const reply =
-        groqData?.choices?.[0]?.message?.content?.trim() ||
-        "Resposta vazia recebida da Groq.";
-
-      return jsonResponse(
-        {
-          ok: true,
-          reply,
-          model: groqData?.model || model,
-          intent,
-        },
-        200,
-        corsHeaders
-      );
-    } catch (err) {
-      return jsonResponse(
-        {
+      if (!response.ok) {
+        return json({
           ok: false,
-          code: "NETWORK_ERROR",
-          error: "Falha de rede ao conectar com a API da Groq: " + (err?.message || "erro desconhecido"),
-        },
-        502,
-        corsHeaders
-      );
+          error: result.error?.message || "Erro ao consultar a Groq.",
+          status: response.status
+        }, response.status, origin);
+      }
+
+      const reply = result.choices?.[0]?.message?.content;
+
+      if (!reply) {
+        return json({
+          ok: false,
+          error: "A IA não retornou uma resposta."
+        }, 502, origin);
+      }
+
+      return json({
+        ok: true,
+        reply,
+        model: MODEL,
+        intent
+      }, 200, origin);
+
+    } catch (error) {
+      return json({
+        ok: false,
+        error: error.message || "Erro interno no Worker."
+      }, 500, origin);
     }
-  },
+  }
 };
