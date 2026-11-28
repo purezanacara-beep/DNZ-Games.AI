@@ -35,10 +35,24 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
   });
 }
 
+function buildFilesSection(projectContext) {
+  const list = projectContext && Array.isArray(projectContext.fileContents) ? projectContext.fileContents : [];
+  let left = 12000;
+  const parts = [];
+  for (const f of list.slice(0, 20)) {
+    if (!f || typeof f.path !== "string" || typeof f.content !== "string" || left <= 0) continue;
+    const c = f.content.slice(0, left);
+    left -= c.length;
+    parts.push("--- " + f.path.slice(0, 120) + (f.truncated ? " (TRUNCADO: nao use EDIT_FILE em trechos que voce nao ve)" : "") + " ---\n" + c);
+  }
+  return parts.length ? "Arquivos atuais do projeto (conteudo):\n" + parts.join("\n") : "";
+}
+
 function buildSystemPrompt(projectContext) {
-  const ctxText = projectContext
-    ? JSON.stringify(projectContext).slice(0, 6000)
-    : "{}";
+  const light = projectContext ? Object.assign({}, projectContext) : null;
+  if (light) delete light.fileContents;
+  const ctxText = light ? JSON.stringify(light).slice(0, 3500) : "{}";
+  const filesText = buildFilesSection(projectContext);
 
   return [
     "Você é o assistente técnico do DNZ Games.AI V2, focado em criação e prototipagem de jogos em celulares e web.",
@@ -51,7 +65,8 @@ function buildSystemPrompt(projectContext) {
     '{"summary":"resumo curto","operations":[{"action":"CREATE_FILE","path":"index.html","content":"..."},{"action":"EDIT_FILE","path":"main.js","edits":[{"find":"trecho exato e unico","replace":"novo trecho"}]},{"action":"DELETE_FILE","path":"velho.js"},{"action":"RENAME_FILE","path":"a.js","to":"b.js"},{"action":"CREATE_DIRECTORY","path":"assets"}]}',
     "Use caminhos relativos simples. Prefira jogos pequenos e funcionais em index.html + style.css + main.js, sem bibliotecas externas. Para arquivos existentes prefira EDIT_FILE com edits. Nunca diga que testou o jogo.",
     "Contexto atual do projeto: " + ctxText,
-  ].join("\n");
+    filesText,
+  ].filter(Boolean).join("\n");
 }
 
 export default {

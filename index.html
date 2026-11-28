@@ -847,7 +847,12 @@ function getActiveProject() {
 function persistAppState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-  } catch (e) {}
+  } catch (e) {
+    if (!window.__dnzQuotaWarned) {
+      window.__dnzQuotaWarned = true;
+      alert("Atenção: o navegador não conseguiu salvar (armazenamento cheio). Apague versões antigas para liberar espaço.");
+    }
+  }
   const active = getActiveProject();
   if (active) {
     try {
@@ -987,6 +992,7 @@ function restoreVersion(versionId) {
 
 function selectProject(projectId) {
   if (!appState.projects.some(p => p.id === projectId)) return;
+  if (typeof discardFileOps === "function") discardFileOps();
   appState.activeProjectId = projectId;
   persistAppState();
   loadActiveProjectToStudio();
@@ -1267,6 +1273,7 @@ loop();
 function loadActiveProjectToStudio() {
   const proj = getActiveProject();
   if (!proj) return;
+  if (pendingFileOps && pendingFileOps.projectId !== proj.id) discardFileOps();
   document.getElementById("gameName").value = proj.name || "";
   document.getElementById("gameGenre").value = proj.genre || "Aventura e Exploração";
   document.getElementById("engine").value = proj.engine || "Web — HTML / Canvas / Three.js / Phaser";
@@ -1478,9 +1485,35 @@ function applySuggestedEntities() {
   alert("Objetos adicionados ao projeto ativo e checkpoint salvo.");
 }
 
+const CTX_FILE_MAX = 4000, CTX_TOTAL_MAX = 10000;
+function buildFilesContext(proj) {
+  const files = (proj && proj.files) || {};
+  const names = Object.keys(files).filter(f => !f.endsWith("/.keep"));
+  const pri = f => ({ "index.html": 0, "main.js": 1, "style.css": 2 }[f] ?? 3);
+  names.sort((a, b) => pri(a) - pri(b) || a.localeCompare(b));
+  let left = CTX_TOTAL_MAX;
+  const contents = [];
+  for (const path of names) {
+    if (left <= 0) break;
+    const full = files[path], cut = Math.min(CTX_FILE_MAX, left, full.length);
+    contents.push({ path, content: full.slice(0, cut), truncated: cut < full.length });
+    left -= cut;
+  }
+  return { names, contents };
+}
+
+function describeFileOps(plan, proj) {
+  const lines = plan.operations.map(o => "• " + (o.action || "?") + " " + (o.path || "?") + (o.to ? " → " + o.to : ""));
+  const r = DNZFS.applyOps((proj && proj.files) || {}, plan.operations);
+  if (r.errors.length) lines.push("", "✖ Problemas (nada será aplicado): " + r.errors.join("; "));
+  if (r.needsApproval.length) lines.push("", "⚠ Exige sua aprovação: " + r.needsApproval.join("; "));
+  return lines.join("\n");
+}
+
 function applyFileOps() {
   const proj = getActiveProject();
   if (!proj || !pendingFileOps) return;
+  if (pendingFileOps.projectId !== proj.id) { alert("Estas operações foram propostas para outro projeto. Peça novamente à IA."); discardFileOps(); return; }
   const base = proj.files || {};
   let r = DNZFS.applyOps(base, pendingFileOps.operations);
   if (r.errors.length) { alert("Nada foi alterado. Problemas:\n- " + r.errors.join("\n- ")); return; }
@@ -1553,7 +1586,8 @@ async function sendChat() {
     engine: proj.engine,
     orientation: proj.orientation,
     entitiesCount: proj.entities.length,
-    files: Object.keys(proj.files || {}).filter(f => !f.endsWith("/.keep")),
+    files: buildFilesContext(proj).names,
+    fileContents: buildFilesContext(proj).contents,
     entities: proj.entities.slice(0, 12).map(e => ({ name: e.name, category: e.category, behavior: e.behavior }))
   } : null;
 
@@ -1614,10 +1648,13 @@ async function sendChat() {
       const opsPlan = window.DNZFS && DNZFS.parseOps(String(data.reply));
       if (opsPlan) {
         pendingFileOps = opsPlan;
+        pendingFileOps.projectId = proj ? proj.id : null;
         document.getElementById("aiFileOpsSummary").textContent = opsPlan.summary;
-        document.getElementById("aiFileOpsList").textContent = opsPlan.operations
-          .map(o => (o.action || "?") + " " + (o.path || "?") + (o.to ? " → " + o.to : "")).join("\n");
+        document.getElementById("aiFileOpsList").textContent = describeFileOps(opsPlan, proj);
         document.getElementById("aiFileOpsBox").classList.remove("hidden");
+      }
+      if (!opsPlan && /```json-ops/i.test(String(data.reply))) {
+        aiBubble.textContent += "\n\n⚠ A IA enviou operações de arquivo incompletas ou inválidas (possivelmente cortadas pelo limite de tamanho). Peça um jogo menor ou por partes.";
       }
       addHistory("Resposta recebida da IA Groq (" + intent + ")");
     } else {
