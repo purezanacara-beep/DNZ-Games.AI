@@ -610,6 +610,18 @@ footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
               <button id="sendChatBtn" class="primary" onclick="sendChat()">Enviar</button>
             </div>
 
+            <div id="aiFileOpsBox" class="card hidden" style="margin-top:12px;padding:12px;background:#0b1424">
+              <div class="cardhead" style="margin-bottom:8px">
+                <h3 style="margin:0">Arquivos sugeridos pela IA</h3>
+                <span class="tag violet">Revisão</span>
+              </div>
+              <p class="small muted" id="aiFileOpsSummary" style="margin:0 0 6px"></p>
+              <pre class="small muted" id="aiFileOpsList" style="margin:0 0 8px;white-space:pre-wrap"></pre>
+              <div class="actions">
+                <button class="primary small" onclick="applyFileOps()">Aplicar (com checkpoint)</button>
+                <button class="small" onclick="discardFileOps()">Descartar</button>
+              </div>
+            </div>
             <div id="aiSuggestedSceneBox" class="card hidden" style="margin-top:12px;padding:12px;background:#0b1424">
               <div class="cardhead" style="margin-bottom:8px">
                 <h3 style="margin:0">Objetos sugeridos pela IA</h3>
@@ -724,6 +736,7 @@ footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
   </main>
 </div>
 
+<script src="dnz-fs.js"></script>
 <script>
 const STORAGE_KEY = "dnz_games_ai_v2_state";
 const LEGACY_KEY = "gf-demo-state";
@@ -821,6 +834,7 @@ let sessionAssets = [];
 let selectedCategory = "Todos";
 let pendingSuggestedEntities = null;
 let chatHistoryForApi = [];
+let pendingFileOps = null;
 
 function nowTimeStr() {
   return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -927,7 +941,8 @@ function createCheckpoint(label = "Checkpoint") {
       orientation: proj.orientation,
       perfProfile: proj.perfProfile,
       notes: proj.notes,
-      entities: proj.entities
+      entities: proj.entities,
+      files: proj.files || {}
     }))
   };
   proj.versions = proj.versions || [];
@@ -956,7 +971,8 @@ function restoreVersion(versionId) {
       orientation: proj.orientation,
       perfProfile: proj.perfProfile,
       notes: proj.notes,
-      entities: proj.entities
+      entities: proj.entities,
+      files: proj.files || {}
     }))
   });
 
@@ -1140,6 +1156,8 @@ function refreshPreviewFrame() {
 
   const effOrient = effectiveOrientation(proj.orientation);
   document.getElementById("frameShell").classList.toggle("portrait", effOrient === "portrait");
+  const realHtml = window.DNZFS && DNZFS.buildPreviewHtml(proj.files);
+  if (realHtml) { frame.srcdoc = realHtml; return; }
 
   const payload = JSON.stringify({
     name: proj.name,
@@ -1289,7 +1307,7 @@ function renderHomeProjects() {
       '<div class="thumb">' + escapeHtml((p.name || "DNZ").slice(0, 2).toUpperCase()) + "</div>" +
       '<div><b>' + escapeHtml(p.name) + (isActive ? ' <span class="tag">Ativo</span>' : "") + "</b>" +
       '<div class="meta">' + escapeHtml(p.genre) + " · " + (p.entities || []).length + " objeto(s)</div></div>" +
-      '<div class="proj-actions"><button onclick="selectProject('' + p.id + '');go('studio')">Abrir</button></div>';
+      '<div class="proj-actions"><button onclick="selectProject(\'' + p.id + '\');go(\'studio\')">Abrir</button></div>';
     box.append(div);
   });
 }
@@ -1312,8 +1330,8 @@ function renderProjectsAndVersions() {
         '<div><b>' + escapeHtml(p.name) + "</b>" +
         '<div class="meta">' + escapeHtml(p.engine) + " · " + (p.versions || []).length + " versão(ões)</div></div>" +
         '<div class="proj-actions">' +
-        '<button onclick="selectProject('' + p.id + '');go('studio')">Editar</button>' +
-        '<button class="danger" onclick="deleteProject('' + p.id + '')">Excluir</button>' +
+        '<button onclick="selectProject(\'' + p.id + '\');go(\'studio\')">Editar</button>' +
+        '<button class="danger" onclick="deleteProject(\'' + p.id + '\')">Excluir</button>' +
         "</div>";
       list.append(row);
     });
@@ -1331,7 +1349,7 @@ function renderProjectsAndVersions() {
         card.innerHTML =
           '<div><b>' + escapeHtml(v.label) + "</b>" +
           '<div class="small muted">' + escapeHtml(v.savedAt || "") + " · " + ((v.data && v.data.entities && v.data.entities.length) || 0) + " objeto(s)</div></div>" +
-          '<button class="small" onclick="restoreVersion('' + v.id + '')">Restaurar</button>';
+          '<button class="small" onclick="restoreVersion(\'' + v.id + '\')">Restaurar</button>';
         verList.append(card);
       });
     }
@@ -1460,6 +1478,39 @@ function applySuggestedEntities() {
   alert("Objetos adicionados ao projeto ativo e checkpoint salvo.");
 }
 
+function applyFileOps() {
+  const proj = getActiveProject();
+  if (!proj || !pendingFileOps) return;
+  const base = proj.files || {};
+  let r = DNZFS.applyOps(base, pendingFileOps.operations);
+  if (r.errors.length) { alert("Nada foi alterado. Problemas:\n- " + r.errors.join("\n- ")); return; }
+  if (r.needsApproval.length) {
+    if (!confirm("Estas ações são destrutivas e precisam da sua aprovação:\n- " + r.needsApproval.join("\n- ") + "\n\nUm checkpoint será criado antes. Continuar?")) return;
+    r = DNZFS.applyOps(base, pendingFileOps.operations, { approved: true });
+    if (!r.ok) { alert("Nada foi alterado: " + r.errors.join("; ")); return; }
+  }
+  createCheckpoint("Antes de aplicar arquivos da IA");
+  proj.files = r.files;
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  refreshPreviewFrame();
+  updateShellSummary();
+  addHistory("Arquivos da IA aplicados em " + proj.name + ": " + r.applied.join(", "));
+  discardFileOps();
+}
+
+function discardFileOps() {
+  pendingFileOps = null;
+  document.getElementById("aiFileOpsBox").classList.add("hidden");
+}
+
+window.addEventListener("message", function (ev) {
+  const frame = document.getElementById("previewFrame");
+  if (frame && ev.source === frame.contentWindow && ev.data && ev.data.dnz === "error") {
+    addHistory("Erro na prévia do jogo: " + ev.data.msg);
+  }
+});
+
 function discardSuggestedEntities() {
   pendingSuggestedEntities = null;
   document.getElementById("aiSuggestedSceneBox").classList.add("hidden");
@@ -1502,6 +1553,7 @@ async function sendChat() {
     engine: proj.engine,
     orientation: proj.orientation,
     entitiesCount: proj.entities.length,
+    files: Object.keys(proj.files || {}).filter(f => !f.endsWith("/.keep")),
     entities: proj.entities.slice(0, 12).map(e => ({ name: e.name, category: e.category, behavior: e.behavior }))
   } : null;
 
@@ -1533,7 +1585,7 @@ async function sendChat() {
     aiBubble.classList.remove("loading");
 
     if (res.ok && data && data.ok && data.reply) {
-      const cleanText = String(data.reply).replace(/```json-scene[\s\S]*?```/gi, "").trim() || String(data.reply);
+      const cleanText = String(data.reply).replace(/```json-(?:scene|ops)[\s\S]*?```/gi, "").trim() || String(data.reply);
       aiBubble.classList.remove("error");
       aiBubble.textContent = cleanText;
 
@@ -1558,6 +1610,14 @@ async function sendChat() {
         document.getElementById("aiSuggestedSummary").textContent =
           suggestion.summary + " (" + suggestion.entities.length + " objeto(s)).";
         document.getElementById("aiSuggestedSceneBox").classList.remove("hidden");
+      }
+      const opsPlan = window.DNZFS && DNZFS.parseOps(String(data.reply));
+      if (opsPlan) {
+        pendingFileOps = opsPlan;
+        document.getElementById("aiFileOpsSummary").textContent = opsPlan.summary;
+        document.getElementById("aiFileOpsList").textContent = opsPlan.operations
+          .map(o => (o.action || "?") + " " + (o.path || "?") + (o.to ? " → " + o.to : "")).join("\n");
+        document.getElementById("aiFileOpsBox").classList.remove("hidden");
       }
       addHistory("Resposta recebida da IA Groq (" + intent + ")");
     } else {
