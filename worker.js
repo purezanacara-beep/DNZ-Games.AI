@@ -1,20 +1,23 @@
+
 /**
  * DNZ Games.AI V2 — Backend Worker para Groq API
  * Rota principal: POST /api/chat
  *
  * SEGURANÇA:
- * - Configure GROQ_API_KEY exclusivamente como Secret no ambiente do servidor
- *   (ex.: Cloudflare Workers -> Variables and Secrets -> GROQ_API_KEY).
- * - Nunca coloque chaves de API no index.html nem no GitHub.
+ * - Configure GROQ_API_KEY exclusivamente como Secret no Cloudflare.
+ * - Nunca coloque a chave no index.html ou no GitHub.
  */
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const ALLOWED_ORIGIN = "https://purezanacara-beep.github.io";
 
 function buildCorsHeaders(request) {
-  const origin = request.headers.get("Origin") || "*";
+  const origin = request.headers.get("Origin") || "";
+
   return {
-    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Origin":
+      origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
@@ -50,6 +53,12 @@ function buildSystemPrompt(projectContext) {
 
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return new Response("Origem não permitida.", { status: 403 });
+    }
+
     const corsHeaders = buildCorsHeaders(request);
 
     if (request.method === "OPTIONS") {
@@ -59,7 +68,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
-    if (request.method === "GET" && (path === "/" || path === "/api/health" || path === "/api/chat")) {
+    if (
+      request.method === "GET" &&
+      (path === "/" || path === "/api/health" || path === "/api/chat")
+    ) {
       return jsonResponse(
         {
           ok: true,
@@ -94,8 +106,7 @@ export default {
         {
           ok: false,
           code: "MISSING_API_KEY",
-          error:
-            "GROQ_API_KEY não configurada no ambiente do servidor. Adicione GROQ_API_KEY como Secret no Worker.",
+          error: "GROQ_API_KEY não configurada no ambiente do servidor. Adicione GROQ_API_KEY como Secret no Worker.",
         },
         503,
         corsHeaders
@@ -113,8 +124,13 @@ export default {
       );
     }
 
-    const userMessage = typeof body.message === "string" ? body.message.trim() : "";
-    const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
+    const userMessage =
+      typeof body.message === "string" ? body.message.trim() : "";
+
+    const history = Array.isArray(body.history)
+      ? body.history.slice(-10)
+      : [];
+
     const projectContext = body.projectContext || null;
     const intent = typeof body.intent === "string" ? body.intent : "unknown";
 
@@ -126,7 +142,9 @@ export default {
       );
     }
 
-    const messages = [{ role: "system", content: buildSystemPrompt(projectContext) }];
+    const messages = [
+      { role: "system", content: buildSystemPrompt(projectContext) },
+    ];
 
     for (const item of history) {
       if (
@@ -142,9 +160,18 @@ export default {
       }
     }
 
+    // Garante que a mensagem atual apareça apenas uma vez no histórico.
     const lastMsg = messages[messages.length - 1];
-    if (!lastMsg || lastMsg.role !== "user" || lastMsg.content !== userMessage) {
-      messages.push({ role: "user", content: userMessage.slice(0, 3000) });
+
+    if (
+      !lastMsg ||
+      lastMsg.role !== "user" ||
+      lastMsg.content !== userMessage
+    ) {
+      messages.push({
+        role: "user",
+        content: userMessage.slice(0, 3000),
+      });
     }
 
     const model =
@@ -168,6 +195,7 @@ export default {
 
       const rawText = await groqRes.text();
       let groqData = null;
+
       try {
         groqData = JSON.parse(rawText);
       } catch {
@@ -178,13 +206,16 @@ export default {
         const providerMsg =
           groqData?.error?.message ||
           `Erro na resposta da API Groq (HTTP ${groqRes.status}).`;
+
         return jsonResponse(
           {
             ok: false,
             code: "GROQ_UPSTREAM_ERROR",
             error: providerMsg,
           },
-          groqRes.status >= 400 && groqRes.status < 600 ? groqRes.status : 502,
+          groqRes.status >= 400 && groqRes.status < 600
+            ? groqRes.status
+            : 502,
           corsHeaders
         );
       }
@@ -208,7 +239,9 @@ export default {
         {
           ok: false,
           code: "NETWORK_ERROR",
-          error: "Falha de rede ao conectar com a API da Groq: " + (err?.message || "erro desconhecido"),
+          error:
+            "Falha de rede ao conectar com a API da Groq: " +
+            (err?.message || "erro desconhecido"),
         },
         502,
         corsHeaders
