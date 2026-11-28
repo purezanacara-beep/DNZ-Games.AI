@@ -268,6 +268,12 @@ footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
   .project .proj-actions{width:100%;margin-left:0}
   .screenwrap{min-height:270px}
 }
+
+.bubble.loading{opacity:.9;border-style:dashed;border-color:#67e8f9}
+.bubble.error{border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.28);color:#fecaca}
+.dots::after{content:"";animation:dotsStep 1.2s steps(4,end) infinite}
+@keyframes dotsStep{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
 </style>
 </head>
 <body>
@@ -586,13 +592,13 @@ footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
             <div class="field" style="margin-top:0">
               <label for="apiEndpointInput">Endpoint do backend (padrão: /api/chat)</label>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <input id="apiEndpointInput" value="/api/chat" placeholder="/api/chat ou https://seu-worker.workers.dev/api/chat" onchange="saveEndpointSetting()">
+                <input id="apiEndpointInput" value="https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat" placeholder="https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat" onchange="saveEndpointSetting()">
                 <button class="small" onclick="checkBackendHealth()">Testar /api/chat</button>
               </div>
             </div>
 
             <div id="backendNotice" class="notice" style="margin-bottom:10px">
-              Backend <code>/api/chat</code> ainda não verificado ou não configurado. Implante o <code>worker.js</code> e configure o Secret <code>GROQ_API_KEY</code> no servidor para respostas reais da Groq.
+              Backend <code>/api/chat</code> ainda não verificado ou não configurado. Implante o <code>worker.js</code> e configure o Secret a chave secreta no Worker no servidor para respostas reais da Groq.
             </div>
 
             <div class="chatbox" id="chat">
@@ -601,7 +607,7 @@ footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
 
             <div class="chatinput">
               <input id="chatText" placeholder="Ex.: Crie uma arena com herói, 2 inimigos e 3 árvores..." onkeydown="if(event.key==='Enter')sendChat()">
-              <button class="primary" onclick="sendChat()">Enviar</button>
+              <button id="sendChatBtn" class="primary" onclick="sendChat()">Enviar</button>
             </div>
 
             <div id="aiSuggestedSceneBox" class="card hidden" style="margin-top:12px;padding:12px;background:#0b1424">
@@ -627,7 +633,7 @@ footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
             <button onclick="classifyIntent()">Analisar intenção</button>
             <div id="intentResult" class="notice info" style="margin-top:12px">Nenhuma ação executada. Aguardando análise de intenção.</div>
             <div class="notice" style="margin-top:12px">
-              <strong>Segurança obrigatória:</strong> nunca coloque <code>GROQ_API_KEY</code> no <code>index.html</code> nem no GitHub. Configure apenas como Secret no ambiente do servidor/worker.
+              <strong>Segurança obrigatória:</strong> nunca coloque a chave secreta no Worker no <code>index.html</code> nem no GitHub. Configure apenas como Secret no ambiente do servidor/worker.
             </div>
           </div>
         </div>
@@ -779,7 +785,7 @@ function loadInitialAppState() {
           projects: parsed.projects,
           customCatalog: Array.isArray(parsed.customCatalog) ? parsed.customCatalog : [],
           history: Array.isArray(parsed.history) ? parsed.history : [],
-          apiEndpoint: typeof parsed.apiEndpoint === "string" && parsed.apiEndpoint.trim() ? parsed.apiEndpoint.trim() : "/api/chat"
+          apiEndpoint: typeof parsed.apiEndpoint === "string" && parsed.apiEndpoint.trim() && parsed.apiEndpoint.trim() !== "/api/chat" ? parsed.apiEndpoint.trim() : "https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat"
         };
       }
     }
@@ -806,7 +812,7 @@ function loadInitialAppState() {
     projects: [baseProj],
     customCatalog: [],
     history: initialHistory,
-    apiEndpoint: "/api/chat"
+    apiEndpoint: "https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat"
   };
 }
 
@@ -1332,43 +1338,62 @@ function renderProjectsAndVersions() {
   }
 }
 
+const DEFAULT_GROQ_WORKER_URL = "https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat";
+let isSendingChat = false;
+
+function normalizeWorkerUrl(rawUrl) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return DEFAULT_GROQ_WORKER_URL;
+  try {
+    const parsed = new URL(trimmed);
+    if (!parsed.pathname || parsed.pathname === "/") {
+      parsed.pathname = "/api/chat";
+    }
+    return parsed.toString();
+  } catch (e) {
+    return trimmed;
+  }
+}
+
 function saveEndpointSetting() {
-  const val = (document.getElementById("apiEndpointInput").value || "").trim();
-  appState.apiEndpoint = val || "/api/chat";
-  document.getElementById("apiEndpointInput").value = appState.apiEndpoint;
+  const inp = document.getElementById("apiEndpointInput");
+  const normalized = normalizeWorkerUrl(inp ? inp.value : DEFAULT_GROQ_WORKER_URL);
+  appState.apiEndpoint = normalized;
+  if (inp) inp.value = normalized;
   persistAppState();
+  return normalized;
 }
 
 async function checkBackendHealth() {
-  saveEndpointSetting();
+  const endpoint = saveEndpointSetting();
   const badge = document.getElementById("apiStatusBadge");
   const notice = document.getElementById("backendNotice");
   badge.className = "tag warn";
-  badge.textContent = "Groq /api/chat: verificando...";
+  badge.textContent = "Groq Worker: verificando...";
   try {
-    const res = await fetch(appState.apiEndpoint, { method: "GET" });
+    const res = await fetch(endpoint, { method: "GET" });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data && data.configured) {
       badge.className = "tag ok";
-      badge.textContent = "Groq /api/chat: conectado";
+      badge.textContent = "Groq conectado";
       notice.className = "notice info";
-      notice.textContent = "Backend conectado e GROQ_API_KEY configurada no servidor.";
+      notice.textContent = "Conectado ao Cloudflare Worker (" + endpoint + ") com chave secreta configurada no servidor.";
     } else if (res.ok && data && data.configured === false) {
       badge.className = "tag warn";
-      badge.textContent = "Groq /api/chat: sem chave no servidor";
+      badge.textContent = "Groq sem chave no servidor";
       notice.className = "notice";
-      notice.textContent = "O endpoint respondeu, mas GROQ_API_KEY ainda não foi configurada como Secret no servidor/worker.";
+      notice.textContent = "Worker alcançado em " + endpoint + ", mas a chave secreta do servidor ainda não está configurada.";
     } else {
       badge.className = "tag warn";
-      badge.textContent = "Groq /api/chat: indisponível";
+      badge.textContent = "Groq indisponível";
       notice.className = "notice";
-      notice.textContent = "Backend não encontrado ou não configurado neste endereço (" + appState.apiEndpoint + "). Implante o worker.js e configure GROQ_API_KEY.";
+      notice.textContent = "Resposta inesperada do Worker em " + endpoint + " (HTTP " + res.status + ").";
     }
   } catch (err) {
     badge.className = "tag warn";
-    badge.textContent = "Groq /api/chat: offline";
+    badge.textContent = "Groq offline";
     notice.className = "notice";
-    notice.textContent = "Não foi possível alcançar " + appState.apiEndpoint + " no momento. Isso é esperado antes de publicar o worker.js e configurar o Secret GROQ_API_KEY.";
+    notice.textContent = "Falha ao conectar com " + endpoint + ": " + (err && err.message ? err.message : "erro de rede") + ".";
   }
 }
 
@@ -1440,13 +1465,28 @@ function discardSuggestedEntities() {
   document.getElementById("aiSuggestedSceneBox").classList.add("hidden");
 }
 
+function setChatLoadingState(loading) {
+  isSendingChat = loading;
+  const input = document.getElementById("chatText");
+  const btn = document.getElementById("sendChatBtn");
+  if (input) input.disabled = loading;
+  if (btn) {
+    btn.disabled = loading;
+    btn.textContent = loading ? "Enviando..." : "Enviar";
+  }
+}
+
 async function sendChat() {
+  if (isSendingChat) return;
   const input = document.getElementById("chatText");
   const msg = (input.value || "").trim();
   if (!msg) return;
 
-  saveEndpointSetting();
+  const endpoint = saveEndpointSetting();
   const chat = document.getElementById("chat");
+  const badge = document.getElementById("apiStatusBadge");
+  const notice = document.getElementById("backendNotice");
+
   const uBubble = document.createElement("div");
   uBubble.className = "bubble user";
   uBubble.textContent = msg;
@@ -1465,35 +1505,52 @@ async function sendChat() {
     entities: proj.entities.slice(0, 12).map(e => ({ name: e.name, category: e.category, behavior: e.behavior }))
   } : null;
 
-  chatHistoryForApi.push({ role: "user", content: msg });
+  const historyPayload = [
+    ...chatHistoryForApi.slice(-10),
+    { role: "user", content: msg }
+  ];
 
   const aiBubble = document.createElement("div");
-  aiBubble.className = "bubble ai";
-  aiBubble.textContent = "Enviando para " + appState.apiEndpoint + "...";
+  aiBubble.className = "bubble ai loading";
+  aiBubble.innerHTML = 'IA Groq pensando<span class="dots"></span>';
   chat.append(aiBubble);
   chat.scrollTop = chat.scrollHeight;
+  setChatLoadingState(true);
 
   try {
-    const res = await fetch(appState.apiEndpoint, {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: msg,
         intent,
-        history: chatHistoryForApi.slice(-10),
+        history: historyPayload,
         projectContext
       })
     });
+
     const data = await res.json().catch(() => ({}));
+    aiBubble.classList.remove("loading");
 
     if (res.ok && data && data.ok && data.reply) {
       const cleanText = String(data.reply).replace(/```json-scene[\s\S]*?```/gi, "").trim() || String(data.reply);
+      aiBubble.classList.remove("error");
       aiBubble.textContent = cleanText;
-      chatHistoryForApi.push({ role: "assistant", content: cleanText });
 
-      const badge = document.getElementById("apiStatusBadge");
-      badge.className = "tag ok";
-      badge.textContent = "Groq /api/chat: ativo";
+      chatHistoryForApi.push({ role: "user", content: msg });
+      chatHistoryForApi.push({ role: "assistant", content: cleanText });
+      if (chatHistoryForApi.length > 24) {
+        chatHistoryForApi = chatHistoryForApi.slice(-24);
+      }
+
+      if (badge) {
+        badge.className = "tag ok";
+        badge.textContent = "Groq conectado";
+      }
+      if (notice) {
+        notice.className = "notice info";
+        notice.textContent = "Conectado ao Cloudflare Worker (" + endpoint + "). Respostas reais da Groq ativas.";
+      }
 
       const suggestion = extractSceneSuggestion(String(data.reply));
       if (suggestion) {
@@ -1502,21 +1559,40 @@ async function sendChat() {
           suggestion.summary + " (" + suggestion.entities.length + " objeto(s)).";
         document.getElementById("aiSuggestedSceneBox").classList.remove("hidden");
       }
-      addHistory("Consulta enviada ao assistente IA (" + intent + ")");
+      addHistory("Resposta recebida da IA Groq (" + intent + ")");
     } else {
-      aiBubble.textContent =
-        "Backend /api/chat não respondeu com sucesso (" +
-        (data && data.error ? data.error : "HTTP " + res.status) +
-        "). Nenhuma resposta falsa foi gerada. Verifique o worker.js e o Secret GROQ_API_KEY.";
-      chatHistoryForApi.pop();
+      const errDetail = (data && (data.error || data.message)) ? String(data.error || data.message) : ("HTTP " + res.status);
+      aiBubble.classList.add("error");
+      aiBubble.textContent = "Erro ao consultar a IA Groq: " + errDetail;
+      if (badge) {
+        badge.className = "tag warn";
+        badge.textContent = "Groq com erro";
+      }
+      if (notice) {
+        notice.className = "notice";
+        notice.textContent = "Falha na resposta do Worker (" + endpoint + "): " + errDetail;
+      }
+      addHistory("Erro na conexão com a IA Groq: " + errDetail);
     }
   } catch (err) {
+    aiBubble.classList.remove("loading");
+    aiBubble.classList.add("error");
+    const netMsg = err && err.message ? err.message : "erro de conexão";
     aiBubble.textContent =
-      "Não foi possível conectar a " + appState.apiEndpoint +
-      ". A integração com a Groq ainda não está ativa neste endereço; configure o worker.js com o Secret GROQ_API_KEY para habilitar respostas reais.";
-    chatHistoryForApi.pop();
+      "Não foi possível conectar ao Cloudflare Worker (" + endpoint + "). Detalhes: " + netMsg;
+    if (badge) {
+      badge.className = "tag warn";
+      badge.textContent = "Groq offline";
+    }
+    if (notice) {
+      notice.className = "notice";
+      notice.textContent = "Erro de conexão com " + endpoint + ". Verifique sua internet ou o status do Worker.";
+    }
+    addHistory("Falha de rede ao falar com o Worker da Groq");
+  } finally {
+    setChatLoadingState(false);
+    chat.scrollTop = chat.scrollHeight;
   }
-  chat.scrollTop = chat.scrollHeight;
 }
 
 function renderCategoryPills() {
@@ -1687,7 +1763,7 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-document.getElementById("apiEndpointInput").value = appState.apiEndpoint || "/api/chat";
+document.getElementById("apiEndpointInput").value = normalizeWorkerUrl(appState.apiEndpoint || DEFAULT_GROQ_WORKER_URL);
 loadActiveProjectToStudio();
 renderHomeProjects();
 renderProjectsAndVersions();
