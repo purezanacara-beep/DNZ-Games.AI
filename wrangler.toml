@@ -1,0 +1,17 @@
+name = "dnz-games-ai-worker"
+main = "worker.js"
+compatibility_date = "2025-05-01"
+
+[vars]
+GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+MAX_TOKENS = "7500"
+
+# Configure suas chaves exclusivamente como Secrets no Cloudflare (nunca no GitHub):
+# npx wrangler secret put GROQ_API_KEY
+#
+# Arquitetura Multi-API (opcional — ative quando quiser adicionar mais chaves/provedores):
+# npx wrangler secret put GROQ_API_KEY_2
+# npx wrangler secret put OPENROUTER_API_KEY
+# npx wrangler secret put TOGETHER_API_KEY
+# npx wrangler secret put CUSTOM_LLM_API_KEY

@@ -1,0 +1,2937 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>DNZ Games.AI V2.3 — Estúdio de Criação</title>
+<style>
+:root{
+  --bg:#070b14;
+  --panel:#0e1626;
+  --panel2:#131f34;
+  --line:#24344e;
+  --muted:#8fa2be;
+  --txt:#f1f6ff;
+  --a:#7c3aed;
+  --b:#06b6d4;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 85% -10%, rgba(124,58,237,.22), transparent 40%),
+    radial-gradient(circle at 10% 15%, rgba(6,182,212,.14), transparent 36%),
+    var(--bg);
+  color:var(--txt);
+  font:14px/1.48 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit}
+button{
+  cursor:pointer;
+  color:inherit;
+  border:1px solid var(--line);
+  background:#152238;
+  border-radius:11px;
+  padding:10px 13px;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+button:hover{border-color:#5f79a3;background:#1b2c47}
+button:active{transform:scale(.99)}
+button.selected{background:rgba(124,58,237,.28);border-color:#8b5cf6;color:#fff}
+.primary{
+  background:linear-gradient(105deg,#7c3aed,#0284c7);
+  border:0;
+  font-weight:700;
+  color:#fff;
+}
+.primary:hover{filter:brightness(1.1)}
+.test-play-btn{
+  background:linear-gradient(105deg,#10b981,#0284c7);
+  border:0;
+  font-weight:800;
+  color:#fff;
+  letter-spacing:.3px;
+  box-shadow:0 4px 16px rgba(16,185,129,.28);
+}
+.test-play-btn:hover{filter:brightness(1.08)}
+.danger{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:#fca5a5}
+.quiet{background:transparent}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  font-weight:600;
+  color:#a5f3fc;
+  background:rgba(6,182,212,.14);
+  border:1px solid rgba(6,182,212,.3);
+  padding:4px 9px;
+  border-radius:99px;
+  white-space:nowrap;
+}
+.tag.violet{color:#ddd6fe;background:rgba(124,58,237,.2);border-color:rgba(139,92,246,.4)}
+.tag.warn{color:#fde68a;background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.35)}
+.tag.ok{color:#a7f3d0;background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.35)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{
+  border-right:1px solid var(--line);
+  background:#0a101d;
+  padding:18px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px}
+.logo{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,#7c3aed,#06b6d4);
+  display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:.5px;
+  box-shadow:0 8px 24px rgba(124,58,237,.35);
+}
+.brand b{font-size:15px;letter-spacing:.3px;display:block}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px}
+.nav{display:grid;gap:5px}
+.nav button{
+  display:flex;align-items:center;gap:11px;text-align:left;
+  background:transparent;border-color:transparent;color:#a8b8d0;padding:10px 12px;
+}
+.nav button.active{background:#18263e;color:#fff;border-color:#2f4569}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.sidebottom{
+  margin-top:auto;border:1px solid var(--line);background:#0f1829;
+  border-radius:14px;padding:13px;display:grid;gap:6px;
+}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{
+  min-height:64px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 24px;background:rgba(9,14,26,.85);
+  position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);
+}
+.top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.top .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#22d3ee);
+  display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;
+}
+.content{max-width:1440px;width:100%;margin:0 auto;padding:24px}
+
+.welcome{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:20px}
+.welcome h1{font-size:clamp(24px,4vw,34px);line-height:1.12;margin:6px 0}
+.welcome p{color:var(--muted);margin:0;max-width:68ch}
+.eyebrow{color:#67e8f9;text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:800}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat,.card{
+  background:linear-gradient(155deg,rgba(19,31,52,.92),rgba(12,20,34,.96));
+  border:1px solid var(--line);border-radius:16px;
+}
+.stat{padding:15px}
+.stat strong{display:block;font-size:22px;margin-top:4px}
+.stat span{color:var(--muted);font-size:12px}
+
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.card{padding:18px;min-width:0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card h2{font-size:16px;margin:0}
+.card h3{font-size:14px;margin:0 0 8px}
+
+.project{
+  display:flex;gap:12px;align-items:center;padding:12px;
+  border:1px solid #243550;border-radius:13px;background:#0e1727;margin-top:10px;
+}
+.project.active-proj{border-color:#22d3ee;box-shadow:0 0 0 1px rgba(34,211,238,.18)}
+.thumb{
+  width:52px;height:52px;flex:none;border-radius:12px;
+  background:linear-gradient(145deg,rgba(124,58,237,.35),rgba(6,182,212,.25));
+  border:1px solid rgba(148,163,184,.22);
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:#e0f2fe;
+}
+.project .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.project .proj-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+
+.feature{
+  padding:16px;border:1px solid #2c3e5d;border-radius:14px;
+  background:radial-gradient(circle at 92% 0%,rgba(124,58,237,.22),transparent 42%),#101a2c;
+}
+.feature p{color:var(--muted);font-size:12.5px;margin:6px 0 12px}
+.actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.page{display:none}
+.page.active{display:block}
+
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.95fr);gap:16px}
+.preview{background:#070b13;border:1px solid #2c3d59;border-radius:16px;padding:14px}
+.previewtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.screenwrap{
+  display:grid;place-items:center;min-height:380px;
+  background:radial-gradient(circle at 50% 30%,#1b2d49,#080e1a 70%);
+  border:1px solid #1e2d45;border-radius:12px;padding:14px;
+}
+.frame-shell{
+  width:min(100%,640px);aspect-ratio:16/9;
+  border:2px solid #475d80;border-radius:12px;overflow:hidden;
+  background:#09111f;transition:all .2s;
+  position:relative;
+}
+.frame-shell.portrait{width:min(100%,280px);aspect-ratio:9/16}
+.frame-shell iframe{width:100%;height:100%;border:0;display:block;background:#09111f}
+
+.exit-full{
+  display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:5;
+  height:32px;padding:0 11px;border-radius:99px;border:1px solid rgba(255,255,255,.32);
+  background:rgba(8,14,26,.68);color:#fff;font-size:12px;font-weight:700;line-height:1;
+  cursor:pointer;opacity:.75;transition:opacity .15s;backdrop-filter:blur(6px);
+}
+.exit-full:hover,.exit-full:focus-visible,.exit-full:active{opacity:1}
+.frame-shell.dnz-full{
+  position:fixed;inset:0;z-index:2147483000;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none;aspect-ratio:auto!important;border:0;border-radius:0;transition:none;background:#000;
+}
+.frame-shell.dnz-full .exit-full{display:inline-flex;align-items:center;gap:5px}
+.frame-shell:fullscreen{width:100vw!important;height:100vh!important;max-width:none;aspect-ratio:auto!important;border:0;border-radius:0;background:#000}
+.frame-shell:-webkit-full-screen{width:100vw!important;height:100vh!important;max-width:none;aspect-ratio:auto!important;border:0;border-radius:0;background:#000}
+body.dnz-fs-lock{overflow:hidden!important}
+
+.preview-errors{margin-top:10px;padding:10px;border:1px solid #7f1d1d;background:#2a0f14;border-radius:10px;font-size:12px;color:#fecaca}
+.preview-errors pre{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.panelstack{display:grid;gap:14px;align-content:start}
+.field{display:grid;gap:6px;margin:10px 0}
+.field label{font-size:12px;color:#c3d2e8}
+.field input,.field select,.field textarea{
+  width:100%;background:#09111f;color:var(--txt);
+  border:1px solid #2d3e5a;border-radius:10px;padding:10px;
+}
+.field textarea{min-height:76px;resize:vertical}
+
+.entity-list{display:grid;gap:8px;margin-top:10px;max-height:260px;overflow:auto}
+.entity-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border:1px solid #243550;border-radius:10px;background:#0c1524;
+  font-size:12px;
+}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+
+.chatbox{
+  height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;
+  padding:12px;background:#09111f;display:flex;flex-direction:column;gap:10px;
+}
+.bubble{
+  padding:10px 13px;border-radius:12px;max-width:92%;font-size:12.5px;
+  white-space:pre-wrap;word-break:break-word;
+}
+.bubble.ai{background:#152339;border:1px solid #283c5c;align-self:flex-start}
+.bubble.user{background:#4c2b9e;align-self:flex-end;color:#fff}
+.chat-img-tag{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.15)}
+
+.img-preview-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:8px;padding:8px 10px;border:1px solid #2d3e5a;border-radius:10px;background:#0c1628;
+}
+.img-preview-bar img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #475d80}
+
+.chatinput{display:flex;gap:6px;margin-top:10px;align-items:center}
+.chatinput input{
+  min-width:0;flex:1;background:#09111f;color:#fff;
+  border:1px solid #2d3e5a;border-radius:10px;padding:10px;
+}
+.icon-btn{padding:10px 11px;flex:none}
+
+.build-bar{
+  margin-top:10px;padding:10px 12px;border:1px solid #2c4266;border-radius:11px;
+  background:#0c1628;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+
+.cat-pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.assetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.asset{
+  border:1px solid var(--line);background:#0d1626;border-radius:13px;
+  padding:13px;display:flex;flex-direction:column;gap:6px;
+}
+.asset-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.asset .symbol{font-size:11px;font-weight:800;letter-spacing:.6px;color:#67e8f9;background:#13233b;padding:4px 8px;border-radius:8px}
+.asset b{font-size:13px;overflow-wrap:anywhere}
+.asset small{color:var(--muted);font-size:11.5px}
+.asset .asset-actions{margin-top:auto;padding-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+
+.notice{
+  border:1px solid rgba(245,158,11,.42);background:rgba(245,158,11,.12);
+  color:#fde68a;border-radius:12px;padding:11px 13px;font-size:12px;
+}
+.notice.info{
+  border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.11);color:#cffafe;
+}
+.historyrow{
+  padding:11px 0;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;
+}
+.historyrow:last-child{border-bottom:0}
+.version-card{
+  border:1px solid #253652;background:#0d1626;border-radius:12px;
+  padding:12px;margin-top:10px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px;flex-wrap:wrap;
+}
+details.diag-box{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#0a1220}
+details.diag-box summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:600}
+
+.hidden{display:none!important}
+footer{color:#7386a3;text-align:center;padding:24px 12px 14px;font-size:11.5px}
+
+@media(max-width:960px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .main{min-width:0}
+  .side{
+    position:sticky;top:0;z-index:20;padding:8px 10px;
+    border-right:0;border-bottom:1px solid var(--line);gap:8px;background:#090f1c;
+  }
+  .brand{padding:2px 4px}
+  .brand small,.sidebottom{display:none}
+  .nav{display:flex;overflow:auto;gap:4px;padding-bottom:2px}
+  .nav button{white-space:nowrap;padding:8px 11px;font-size:12px}
+  .nav .ico{width:auto}
+  .top{position:static;padding:10px 14px}
+  .content{padding:16px 12px}
+  .welcome{flex-direction:column}
+  .grid2,.workspace{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .screenwrap{min-height:310px}
+}
+@media(max-width:460px){
+  .stats{gap:8px}
+  .stat{padding:11px}
+  .stat strong{font-size:19px}
+  .project{flex-wrap:wrap}
+  .project .proj-actions{width:100%;margin-left:0}
+  .screenwrap{min-height:270px}
+}
+
+.bubble.loading{opacity:.9;border-style:dashed;border-color:#67e8f9}
+.bubble.error{border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.28);color:#fecaca}
+.dots::after{content:"";animation:dotsStep 1.2s steps(4,end) infinite}
+@keyframes dotsStep{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">DNZ</div>
+      <div>
+        <b>DNZ Games.AI</b>
+        <small>V2.3 · MOBILE STUDIO</small>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Navegação principal">
+      <button class="active" data-page="home"><span class="ico">⌂</span>Início</button>
+      <button data-page="studio"><span class="ico">▣</span>Estúdio</button>
+      <button data-page="projects"><span class="ico">❖</span>Projetos e Versões</button>
+      <button data-page="assistant"><span class="ico">✧</span>Criação com IA</button>
+      <button data-page="library"><span class="ico">▤</span>Biblioteca</button>
+      <button data-page="history"><span class="ico">◷</span>Histórico</button>
+    </nav>
+    <div class="sidebottom">
+      <div class="small muted">EDIÇÃO ATUAL</div>
+      <b id="sideProjectName">Projeto de demonstração</b>
+      <span class="small muted" id="sideProjectMeta">Web · Horizontal · 0 objetos</span>
+      <span class="tag violet">DNZ Games.AI V2.3</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="top-left">
+        <!-- ÚNICO BOTÃO PRINCIPAL DE VOLTAR DA PLATAFORMA -->
+        <button id="globalBackBtn" class="small hidden" type="button" onclick="goBack()" title="Voltar para a tela anterior">← Voltar</button>
+        <span class="small muted">DNZ Games.AI / <b id="topProjectLabel" style="color:#fff">Projeto de demonstração</b></span>
+        <span id="apiStatusBadge" class="tag warn">IA da DNZ: verificando</span>
+      </div>
+      <div class="right">
+        <button class="test-play-btn small" type="button" onclick="openTestGame()" title="Testar jogo em área ampla">▶ TESTAR JOGO</button>
+        <button class="quiet small" type="button" onclick="createCheckpoint('Snapshot rápido')">+ Versão</button>
+        <button class="primary small" type="button" onclick="saveCurrentProject(true)">Salvar</button>
+        <div class="avatar" title="DNZ Games.AI">DNZ</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- INÍCIO -->
+      <section id="home" class="page active">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">DNZ Games.AI V2.3 · Plataforma Web &amp; Android</div>
+            <h1>Crie, edite e teste seus jogos direto do celular.</h1>
+            <p>Combine Criação com IA (com planejamento visual 2D/3D e referência por imagem), Estúdio Manual, biblioteca categorizada e pré-visualização interativa.</p>
+          </div>
+          <div class="toolbar">
+            <button class="primary" onclick="go('studio')">Abrir Estúdio</button>
+            <button onclick="go('assistant')">Criar com IA</button>
+            <button onclick="quickNewProject()">Novo Projeto</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span>Projetos salvos</span>
+            <strong id="projectCount">1</strong>
+            <span>armazenamento local</span>
+          </div>
+          <div class="stat">
+            <span>Assets importados</span>
+            <strong id="assetCount">0</strong>
+            <span>nesta sessão</span>
+          </div>
+          <div class="stat">
+            <span>Objetos na cena</span>
+            <strong id="sceneObjCount">0</strong>
+            <span>projeto ativo</span>
+          </div>
+          <div class="stat">
+            <span>Versões / Checkpoints</span>
+            <strong id="versionCount">0</strong>
+            <span>recuperação local</span>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="cardhead">
+              <h2>Projetos recentes</h2>
+              <button class="quiet small" onclick="go('projects')">Gerenciar todos →</button>
+            </div>
+            <div id="homeProjectsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="cardhead">
+              <h2>Dois modos de criação</h2>
+              <span class="tag">V2.3</span>
+            </div>
+            <div class="feature" style="margin-bottom:12px">
+              <div class="eyebrow">Modo 1 · Criação com IA</div>
+              <h3>Construção inteligente 2D e 3D</h3>
+              <p>Descreva ideias ou envie uma imagem de referência para a IA da DNZ planejar personagens articulados, criaturas, cenários compostos e mecânicas completas.</p>
+              <div class="actions">
+                <button class="primary" onclick="go('assistant')">Abrir Criação com IA</button>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="eyebrow">Modo 2 · Criação Manual</div>
+              <h3>Monte cenas, objetos e regras no Estúdio</h3>
+              <p>Edite propriedades do jogo, adicione entidades, carregue modelos 3D articulados e teste na pré-visualização central.</p>
+              <div class="actions">
+                <button onclick="go('studio')">Abrir Estúdio</button>
+                <button onclick="go('library')">Ver Biblioteca</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESTÚDIO (CRIAÇÃO MANUAL + PRÉ-VISUALIZAÇÃO CENTRAL) -->
+      <section id="studio" class="page">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Estúdio DNZ Games.AI V2.3</div>
+            <h1>Estúdio &amp; Pré-visualização</h1>
+            <p>Configure o projeto, edite a cena e teste o jogo diretamente na prévia central ou em tela cheia.</p>
+          </div>
+          <div class="toolbar">
+            <button class="test-play-btn" onclick="openTestGame()">▶ TESTAR JOGO</button>
+            <button onclick="createCheckpoint('Checkpoint manual')">Salvar versão</button>
+            <button class="primary" onclick="saveCurrentProject(true)">Salvar projeto</button>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <div class="preview">
+            <div class="previewtop">
+              <div>
+                <b>Pré-visualização do jogo</b>
+                <div class="small muted">Execução interativa 2D / 3D no navegador</div>
+              </div>
+              <div class="toolbar">
+                <button id="landBtn" class="selected" onclick="setOrientation('landscape')">Horizontal</button>
+                <button id="portBtn" onclick="setOrientation('portrait')">Vertical</button>
+                <button onclick="refreshPreviewFrame()">Atualizar cena</button>
+                <button id="fullBtn" class="test-play-btn" onclick="openTestGame()" title="Abrir em tela cheia">⛶ Tela cheia</button>
+                <button onclick="applyTemplate3D('cena')" title="Cena 3D: personagem articulado, cenário composto, luz e sombras">🧊 Cena 3D</button>
+                <button onclick="applyTemplate3D('jogo')" title="Mini-jogo 3D com herói articulado, criaturas e controles de toque">🎮 Jogo 3D</button>
+              </div>
+            </div>
+            <div class="screenwrap">
+              <div id="frameShell" class="frame-shell">
+                <iframe id="previewFrame" title="Pré-visualização do jogo" sandbox="allow-scripts" allow="fullscreen; autoplay; gamepad" allowfullscreen tabindex="0"></iframe>
+                <!-- ÚNICO BOTÃO DISCRETO PARA RETORNAR AO ESTÚDIO NO MODO TELA CHEIA -->
+                <button id="exitFullBtn" class="exit-full" type="button" aria-label="Voltar ao Estúdio" title="Voltar ao Estúdio" onclick="exitGameFullscreen()">✕ Estúdio</button>
+              </div>
+            </div>
+            <div id="previewErrors" class="preview-errors hidden">
+              <b>Erro ao executar o jogo na prévia</b>
+              <pre id="previewErrorsText"></pre>
+              <button class="small" onclick="askAiToFixErrors()">Corrigir projeto com IA</button>
+              <button class="small quiet" onclick="clearPreviewErrors()">Ocultar</button>
+            </div>
+            <div class="small muted" style="margin-top:10px">
+              Prévia interativa compatível com jogos 2D (Canvas) e 3D (Three.js/WebGL). Use <strong>TESTAR JOGO</strong> ou <strong>Tela cheia</strong> para jogar com controles de toque ou teclado.
+            </div>
+          </div>
+
+          <div class="panelstack">
+            <div class="card">
+              <div class="cardhead">
+                <h2>Configurações do projeto</h2>
+                <span class="tag">Estúdio</span>
+              </div>
+              <div class="field">
+                <label for="gameName">Nome do jogo</label>
+                <input id="gameName" value="Projeto de demonstração" oninput="syncProjectFieldsFromInputs()">
+              </div>
+              <div class="field">
+                <label for="gameGenre">Gênero / Estilo</label>
+                <select id="gameGenre" onchange="syncProjectFieldsFromInputs()">
+                  <option value="Aventura e Exploração">Aventura e Exploração</option>
+                  <option value="Ação / Arena">Ação / Arena</option>
+                  <option value="Corrida / Pista">Corrida / Pista</option>
+                  <option value="Estratégia / Base">Estratégia / Base</option>
+                  <option value="Plataforma / Arcade">Plataforma / Arcade</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="engine">Engine alvo</label>
+                <select id="engine" onchange="syncProjectFieldsFromInputs()">
+                  <option value="Web — HTML / Canvas / Three.js / Phaser">Web — HTML / Canvas / Three.js / Phaser</option>
+                  <option value="Godot — 2D (Planejado)">Godot — 2D (Planejado)</option>
+                  <option value="Godot — 3D (Planejado)">Godot — 3D (Planejado)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="orientation">Orientação</label>
+                <select id="orientation" onchange="setOrientation(this.value)">
+                  <option value="landscape">Horizontal (16:9)</option>
+                  <option value="portrait">Vertical (9:16)</option>
+                  <option value="adaptive">Adaptável</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="perfProfile">Perfil de desempenho</label>
+                <select id="perfProfile" onchange="syncProjectFieldsFromInputs()">
+                  <option value="Equilibrado — recomendado para celular">Equilibrado — recomendado para celular</option>
+                  <option value="Econômico — celulares modestos">Econômico — celulares modestos</option>
+                  <option value="Qualidade — aparelhos mais potentes">Qualidade — aparelhos mais potentes</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gameNotes">Notas de design / mecânicas</label>
+                <textarea id="gameNotes" placeholder="Descreva regras, controles, objetivos ou estrutura de fases..." oninput="syncProjectFieldsFromInputs()"></textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cardhead">
+                <h2>Editor manual de cena</h2>
+                <span class="tag violet" id="editorEntityCount">0 objetos</span>
+              </div>
+              <div class="field">
+                <label for="entName">Nome do objeto / entidade</label>
+                <input id="entName" placeholder="Ex.: Herói Principal, Lobo Guardião, Torre Norte">
+              </div>
+              <div class="grid2" style="gap:8px">
+                <div class="field" style="margin:0">
+                  <label for="entCategory">Categoria</label>
+                  <select id="entCategory">
+                    <option>Personagens e NPCs</option>
+                    <option>Inimigos e chefes</option>
+                    <option>Árvores e vegetação</option>
+                    <option>Casas, castelos e construções</option>
+                    <option>Armas e equipamentos</option>
+                    <option>Veículos</option>
+                    <option>Cenários e objetos</option>
+                  </select>
+                </div>
+                <div class="field" style="margin:0">
+                  <label for="entBehavior">Comportamento na prévia</label>
+                  <select id="entBehavior">
+                    <option value="player">Controlável (jogador)</option>
+                    <option value="patrol">Patrulha horizontal</option>
+                    <option value="idle">Parado / marcadores</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid2" style="gap:8px;margin-top:8px">
+                <div class="field" style="margin:0">
+                  <label for="entColor">Cor indicativa</label>
+                  <input id="entColor" type="color" value="#22d3ee" style="height:40px;padding:4px">
+                </div>
+                <div class="field" style="margin:0">
+                  <label for="entAssetRef">Recurso vinculado (opcional)</label>
+                  <select id="entAssetRef">
+                    <option value="">Nenhum arquivo vinculado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="actions" style="margin-top:10px">
+                <button class="primary" onclick="addEntityFromForm()">+ Adicionar à cena</button>
+                <button class="danger" onclick="clearEntities()">Limpar cena</button>
+              </div>
+
+              <div id="entityList" class="entity-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJETOS E VERSÕES -->
+      <section id="projects" class="page">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Gerenciamento de Projetos</div>
+            <h1>Projetos, Histórico &amp; Versões</h1>
+            <p>Crie, abra, alterne ou exclua projetos individualmente com isolamento total de arquivos, conversas e checkpoints.</p>
+          </div>
+          <div class="toolbar">
+            <button class="primary" onclick="quickNewProject()">+ Novo Projeto</button>
+            <button onclick="createCheckpoint('Versão manual')">+ Nova Versão</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="cardhead">
+              <h2>Seus projetos</h2>
+              <span class="tag" id="projSectionBadge">1 projeto</span>
+            </div>
+            <div class="field">
+              <label for="newProjTitle">Criar novo projeto</label>
+              <div style="display:flex;gap:8px">
+                <input id="newProjTitle" placeholder="Nome do novo jogo...">
+                <button class="primary" onclick="createProjectFromInput()">Criar</button>
+              </div>
+            </div>
+            <div id="allProjectsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="cardhead">
+              <h2>Versões e recuperação (projeto ativo)</h2>
+              <span class="tag violet">Checkpoints</span>
+            </div>
+            <p class="small muted">Antes de restaurar uma versão antiga, o sistema cria automaticamente uma cópia de segurança do estado atual.</p>
+            <div id="versionsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CRIAÇÃO COM IA -->
+      <section id="assistant" class="page">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Modo Criação com IA</div>
+            <h1>IA da DNZ · Construtora de Jogos</h1>
+            <p>Peça jogos 2D ou 3D, envie imagens de referência da galeria ou câmera e acompanhe o planejamento e a construção por etapas.</p>
+          </div>
+          <div class="toolbar">
+            <button class="test-play-btn" onclick="openTestGame()">▶ TESTAR JOGO</button>
+            <button class="small" onclick="clearCurrentProjectChat()">Limpar conversa</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="cardhead">
+              <h2>Chat de construção</h2>
+              <div class="toolbar">
+                <select id="buildModeSelect" onchange="setBuildMode(this.value)" title="Nível de profundidade da construção">
+                  <option value="rapido">Modo: Rápido</option>
+                  <option value="detalhado" selected>Modo: Detalhado</option>
+                  <option value="maximo">Modo: Máximo (Etapas)</option>
+                </select>
+                <span class="tag" id="chatModeTag">IA da DNZ</span>
+              </div>
+            </div>
+
+            <div id="backendNotice" class="notice info" style="margin-bottom:10px">
+              IA da DNZ pronta. Escolha o modo de construção, envie uma descrição ou imagem de referência e clique em <strong>TESTAR JOGO</strong> quando finalizar.
+            </div>
+
+            <div id="buildStatusBar" class="build-bar hidden">
+              <div>
+                <b id="buildStatusTitle">Construindo jogo...</b>
+                <div class="small muted" id="buildStatusDetail">Planejando estrutura visual e mecânicas</div>
+              </div>
+              <div class="toolbar">
+                <button id="continueStageBtn" class="primary small hidden" onclick="continueNextBuildStage()">Continuar etapa</button>
+                <button id="cancelBuildBtn" class="danger small hidden" onclick="cancelActiveBuild()">Cancelar</button>
+              </div>
+            </div>
+
+            <div class="chatbox" id="chat"></div>
+
+            <!-- Pré-visualização de imagem selecionada antes de enviar -->
+            <div id="chatImagePreviewBar" class="img-preview-bar hidden">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <img id="chatImageThumb" alt="Prévia da referência">
+                <div class="small" style="min-width:0">
+                  <b id="chatImageName" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">imagem.jpg</b>
+                  <span class="muted" id="chatImageMeta">Pronta para análise visual</span>
+                </div>
+              </div>
+              <button class="danger small" type="button" onclick="clearPendingImage()">Remover</button>
+            </div>
+
+            <input id="chatGalleryInput" type="file" accept="image/*" hidden onchange="handleChatImageSelected(this.files)">
+            <input id="chatCameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleChatImageSelected(this.files)">
+
+            <div class="chatinput">
+              <button class="icon-btn" type="button" onclick="document.getElementById('chatGalleryInput').click()" title="Selecionar imagem da galeria">🖼️</button>
+              <button class="icon-btn" type="button" onclick="document.getElementById('chatCameraInput').click()" title="Tirar foto com a câmera">📷</button>
+              <input id="chatText" placeholder="Ex.: Crie um jogo 3D de floresta com herói articulado e lobos..." onkeydown="if(event.key==='Enter')sendChat()">
+              <button id="sendChatBtn" class="primary" onclick="sendChat()">Enviar</button>
+            </div>
+
+            <div id="visualPlanBox" class="card hidden" style="margin-top:12px;padding:12px;background:#0b1424">
+              <div class="cardhead" style="margin-bottom:6px">
+                <h3 style="margin:0">Planejamento visual da IA da DNZ</h3>
+                <span class="tag" id="visualPlanStageBadge">Etapa 1/1</span>
+              </div>
+              <div class="small muted" id="visualPlanSummary"></div>
+            </div>
+
+            <div id="aiFileOpsBox" class="card hidden" style="margin-top:12px;padding:12px;background:#0b1424">
+              <div class="cardhead" style="margin-bottom:8px">
+                <h3 style="margin:0">Arquivos construídos pela IA da DNZ</h3>
+                <span class="tag violet">Revisão</span>
+              </div>
+              <p class="small muted" id="aiFileOpsSummary" style="margin:0 0 6px"></p>
+              <pre class="small muted" id="aiFileOpsList" style="margin:0 0 8px;white-space:pre-wrap"></pre>
+              <div class="actions">
+                <button class="test-play-btn small" onclick="applyFileOps(true)">Aplicar e TESTAR JOGO</button>
+                <button class="small" onclick="applyFileOps(false)">Só aplicar</button>
+                <button class="small" onclick="discardFileOps()">Descartar</button>
+              </div>
+            </div>
+
+            <div id="aiSuggestedSceneBox" class="card hidden" style="margin-top:12px;padding:12px;background:#0b1424">
+              <div class="cardhead" style="margin-bottom:8px">
+                <h3 style="margin:0">Objetos sugeridos para a cena</h3>
+                <span class="tag violet">Revisão</span>
+              </div>
+              <p class="small muted" id="aiSuggestedSummary" style="margin:0 0 8px"></p>
+              <div class="actions">
+                <button class="primary small" onclick="applySuggestedEntities()">Aplicar ao projeto ativo</button>
+                <button class="small" onclick="discardSuggestedEntities()">Descartar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Guia de construção &amp; Diagnóstico</h2>
+            <p class="muted small">Use comandos claros ou envie uma imagem de personagem, cenário ou interface. No modo <strong>Máximo</strong>, a IA da DNZ divide o projeto em etapas com checkpoints automáticos.</p>
+
+            <div class="feature" style="margin-bottom:12px">
+              <div class="eyebrow">Atalhos rápidos</div>
+              <div class="actions" style="margin-top:8px">
+                <button class="small" onclick="fillPrompt('Crie um jogo 3D de aventura em uma floresta com terreno elevado, árvores compostas, herói humanoide articulado com animação de caminhada e ataque, e lobos patrulhando com controles de toque.')">🌲 Aventura 3D Articulada</button>
+                <button class="small" onclick="fillPrompt('Crie um jogo 2D de ação com herói animado, cenário com camadas de montanhas, inimigos variados, partículas de impacto e botões táteis.')">⚔️ Ação 2D Completa</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="intentText">Testar classificação de pedido</label>
+              <textarea id="intentText" placeholder="Ex.: Como funciona a prévia? OU Adicione um chefe quadrúpede e uma torre na cena."></textarea>
+            </div>
+            <button onclick="classifyIntent()">Analisar pedido</button>
+            <div id="intentResult" class="notice info" style="margin-top:12px">Aguardando análise de intenção.</div>
+
+            <!-- Diagnóstico técnico recolhido para manter a UI limpa para o jogador -->
+            <details class="diag-box">
+              <summary>Diagnóstico interno de conexão</summary>
+              <div class="field" style="margin-top:8px">
+                <label for="apiEndpointInput">Endpoint do serviço</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input id="apiEndpointInput" value="https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat" onchange="saveEndpointSetting()">
+                  <button class="small" type="button" onclick="checkBackendHealth()">Verificar conexão</button>
+                </div>
+              </div>
+              <div class="small muted" id="diagDetailsText">Status ainda não verificado.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- BIBLIOTECA DE MODELOS -->
+      <section id="library" class="page">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Catálogo &amp; Recursos</div>
+            <h1>Biblioteca de Modelos e Assets</h1>
+            <p>Itens demonstrativos categorizados para prototipagem e seus arquivos importados localmente nesta sessão.</p>
+          </div>
+          <div class="toolbar">
+            <button class="primary" onclick="document.getElementById('assetInput').click()">+ Importar arquivos</button>
+            <button onclick="toggleNewCatalogForm()">+ Novo item no catálogo</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="notice">
+            Os itens do catálogo abaixo servem como marcadores de protótipo no editor manual. Para personagens 3D articulados e cenários completos, utilize os botões <strong>Cena 3D</strong> / <strong>Jogo 3D</strong> no Estúdio ou peça na <strong>Criação com IA</strong>.
+          </div>
+
+          <input id="assetInput" type="file" multiple accept="audio/*,.glb,.gltf,.obj,.fbx,image/png,image/jpeg,image/webp" hidden onchange="addAssets(this.files)">
+
+          <div id="newCatalogForm" class="card hidden" style="margin-top:12px;background:#0b1424">
+            <h3>Adicionar item demonstrativo à biblioteca</h3>
+            <div class="grid2" style="gap:8px">
+              <div class="field" style="margin:0">
+                <label for="catItemName">Nome do item</label>
+                <input id="catItemName" placeholder="Ex.: Guardião da Ponte">
+              </div>
+              <div class="field" style="margin:0">
+                <label for="catItemCategory">Categoria</label>
+                <select id="catItemCategory">
+                  <option>Personagens e NPCs</option>
+                  <option>Inimigos e chefes</option>
+                  <option>Árvores e vegetação</option>
+                  <option>Casas, castelos e construções</option>
+                  <option>Armas e equipamentos</option>
+                  <option>Veículos</option>
+                  <option>Cenários e objetos</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="catItemDesc">Descrição / observação técnica</label>
+              <input id="catItemDesc" placeholder="Ex.: Marcador demonstrativo para NPC de missão">
+            </div>
+            <div class="actions">
+              <button class="primary small" onclick="addCatalogItem()">Salvar na biblioteca</button>
+              <button class="small" onclick="toggleNewCatalogForm()">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="cat-pills" id="categoryPills"></div>
+
+          <div class="field">
+            <label for="assetFilter">Buscar na biblioteca</label>
+            <input id="assetFilter" placeholder="Filtrar por nome, categoria ou formato..." oninput="renderLibrary()">
+          </div>
+
+          <div class="assetgrid" id="assetGrid"></div>
+        </div>
+      </section>
+
+      <!-- HISTÓRICO -->
+      <section id="history" class="page">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Rastreabilidade</div>
+            <h1>Histórico de Atividades</h1>
+            <p>Registro local de alterações, checkpoints, importações e testes no navegador.</p>
+          </div>
+          <div class="toolbar">
+            <button onclick="saveCurrentProject(true)">+ Registrar estado</button>
+            <button class="danger" onclick="clearHistoryLog()">Limpar log</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="historyList"></div>
+        </div>
+      </section>
+
+      <footer>DNZ Games.AI V2.3 · Plataforma Web &amp; Mobile</footer>
+    </div>
+  </main>
+</div>
+
+<script src="dnz-fs.js"></script>
+<script>
+const STORAGE_KEY = "dnz_games_ai_v2_state";
+const LEGACY_KEY = "gf-demo-state";
+const DEFAULT_CHAT_WELCOME = "Olá! Sou a IA da DNZ. Descreva o jogo 2D ou 3D que você quer criar ou envie uma imagem de referência para começarmos.";
+
+const CATEGORIES = [
+  "Todos",
+  "Personagens e NPCs",
+  "Inimigos e chefes",
+  "Árvores e vegetação",
+  "Casas, castelos e construções",
+  "Armas e equipamentos",
+  "Veículos",
+  "Cenários e objetos",
+  "Arquivos importados"
+];
+
+const DEMO_CATALOG = [
+  { id: "demo-1", name: "Explorador Base", category: "Personagens e NPCs", kind: "player", color: "#22d3ee", behavior: "player", info: "Marcador de personagem jogável" },
+  { id: "demo-2", name: "Mercador da Vila", category: "Personagens e NPCs", kind: "npc", color: "#34d399", behavior: "idle", info: "Marcador de NPC aliado" },
+  { id: "demo-3", name: "Lobo Guardião", category: "Inimigos e chefes", kind: "enemy", color: "#f87171", behavior: "patrol", info: "Marcador de criatura quadrúpede" },
+  { id: "demo-4", name: "Colosso da Forja", category: "Inimigos e chefes", kind: "enemy", color: "#ef4444", behavior: "patrol", info: "Marcador de chefe de fase" },
+  { id: "demo-5", name: "Pinheiro do Vale", category: "Árvores e vegetação", kind: "tree", color: "#22c55e", behavior: "idle", info: "Marcador de vegetação" },
+  { id: "demo-6", name: "Bosque de Cristais", category: "Árvores e vegetação", kind: "tree", color: "#4ade80", behavior: "idle", info: "Marcador ambiental" },
+  { id: "demo-7", name: "Cidadela DNZ", category: "Casas, castelos e construções", kind: "structure", color: "#a78bfa", behavior: "idle", info: "Marcador de construção principal" },
+  { id: "demo-8", name: "Torre de Vigia", category: "Casas, castelos e construções", kind: "structure", color: "#8b5cf6", behavior: "idle", info: "Marcador estrutural" },
+  { id: "demo-9", name: "Lâmina Relâmpago", category: "Armas e equipamentos", kind: "weapon", color: "#fbbf24", behavior: "idle", info: "Marcador de arma/equipamento" },
+  { id: "demo-10", name: "Escudo Guardião", category: "Armas e equipamentos", kind: "weapon", color: "#f59e0b", behavior: "idle", info: "Marcador defensivo" },
+  { id: "demo-11", name: "Interceptor Urbano", category: "Veículos", kind: "vehicle", color: "#38bdf8", behavior: "patrol", info: "Marcador de veículo" },
+  { id: "demo-12", name: "Rocha e Marco de Pista", category: "Cenários e objetos", kind: "prop", color: "#94a3b8", behavior: "idle", info: "Marcador de cenário/obstáculo" }
+];
+
+function createDefaultProject(id = "proj-demo", name = "Projeto de demonstração") {
+  return {
+    id,
+    name,
+    genre: "Aventura e Exploração",
+    engine: "Web — HTML / Canvas / Three.js / Phaser",
+    orientation: "landscape",
+    perfProfile: "Equilibrado — recomendado para celular",
+    notes: "Protótipo criado no DNZ Games.AI V2.3.",
+    entities: [
+      { id: "ent-1", name: "Herói DNZ", category: "Personagens e NPCs", kind: "player", x: 110, y: 150, color: "#22d3ee", behavior: "player", assetRef: "" },
+      { id: "ent-2", name: "Patrulheiro", category: "Inimigos e chefes", kind: "enemy", x: 340, y: 150, color: "#f87171", behavior: "patrol", assetRef: "" },
+      { id: "ent-3", name: "Árvore Base", category: "Árvores e vegetação", kind: "tree", x: 220, y: 110, color: "#22c55e", behavior: "idle", assetRef: "" }
+    ],
+    files: {},
+    versions: [],
+    chatMessages: [{ role: "ai", text: DEFAULT_CHAT_WELCOME }],
+    chatHistory: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function normalizeProject(p) {
+  if (!p || typeof p !== "object") return createDefaultProject();
+  if (!Array.isArray(p.entities)) p.entities = [];
+  if (!Array.isArray(p.versions)) p.versions = [];
+  if (!p.files || typeof p.files !== "object") p.files = {};
+  if (!Array.isArray(p.chatMessages) || !p.chatMessages.length) {
+    p.chatMessages = [{ role: "ai", text: DEFAULT_CHAT_WELCOME }];
+  }
+  if (!Array.isArray(p.chatHistory)) p.chatHistory = [];
+  return p;
+}
+
+function loadInitialAppState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+        const projects = parsed.projects.map(normalizeProject);
+        const activeId = projects.some(p => p.id === parsed.activeProjectId) ? parsed.activeProjectId : projects[0].id;
+        return {
+          activeProjectId: activeId,
+          projects,
+          customCatalog: Array.isArray(parsed.customCatalog) ? parsed.customCatalog : [],
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          buildMode: ["rapido", "detalhado", "maximo"].includes(parsed.buildMode) ? parsed.buildMode : "detalhado",
+          apiEndpoint: typeof parsed.apiEndpoint === "string" && parsed.apiEndpoint.trim() && parsed.apiEndpoint.trim() !== "/api/chat"
+            ? parsed.apiEndpoint.trim()
+            : "https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat"
+        };
+      }
+    }
+  } catch (e) {}
+
+  const baseProj = createDefaultProject();
+  const initialHistory = [{ text: "DNZ Games.AI V2.3 inicializado", time: nowTimeStr() }];
+
+  try {
+    const legacyRaw = localStorage.getItem(LEGACY_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      if (legacy && typeof legacy === "object") {
+        if (legacy.name) baseProj.name = String(legacy.name);
+        if (legacy.engine) baseProj.engine = String(legacy.engine);
+        if (legacy.orientation) baseProj.orientation = String(legacy.orientation);
+        initialHistory.unshift({ text: "Configuração anterior preservada", time: nowTimeStr() });
+      }
+    }
+  } catch (e) {}
+
+  return {
+    activeProjectId: baseProj.id,
+    projects: [baseProj],
+    customCatalog: [],
+    history: initialHistory,
+    buildMode: "detalhado",
+    apiEndpoint: "https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat"
+  };
+}
+
+let appState = loadInitialAppState();
+let sessionAssets = [];
+let selectedCategory = "Todos";
+let pendingSuggestedEntities = null;
+let pendingFileOps = null;
+let pendingChatImage = null; // { dataUrl, name, sizeKb } — mantido apenas em memória, nunca salvo em base64 no localStorage
+let currentPageId = "home";
+let navStack = [];
+let buildSession = { active: false, cancelled: false, attempts: 0, maxAttempts: 3, nextStage: null, originalPrompt: "" };
+
+function nowTimeStr() {
+  return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function getActiveProject() {
+  const p = appState.projects.find(item => item.id === appState.activeProjectId) || appState.projects[0];
+  return normalizeProject(p);
+}
+
+function persistAppState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {
+    if (!window.__dnzQuotaWarned) {
+      window.__dnzQuotaWarned = true;
+      alert("Atenção: armazenamento local cheio. Apague versões antigas para liberar espaço.");
+    }
+  }
+  const active = getActiveProject();
+  if (active) {
+    try {
+      localStorage.setItem(LEGACY_KEY, JSON.stringify({
+        name: active.name,
+        engine: active.engine,
+        orientation: active.orientation
+      }));
+    } catch (e) {}
+  }
+}
+
+function addHistory(text) {
+  appState.history.unshift({ text, time: nowTimeStr() });
+  if (appState.history.length > 120) appState.history.length = 120;
+  persistAppState();
+  renderHistory();
+}
+
+/* ---------- NAVEGAÇÃO CONSISTENTE COM UM ÚNICO BOTÃO DE VOLTAR ---------- */
+function syncBackButton() {
+  const btn = document.getElementById("globalBackBtn");
+  if (!btn) return;
+  btn.classList.toggle("hidden", navStack.length === 0);
+}
+
+function go(pageId, opts) {
+  if (!pageId || pageId === currentPageId) return;
+  if (!(opts && opts.fromBack)) {
+    if (navStack[navStack.length - 1] !== currentPageId) {
+      navStack.push(currentPageId);
+      if (navStack.length > 15) navStack.shift();
+    }
+  }
+  currentPageId = pageId;
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === pageId));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+  syncBackButton();
+  if (pageId === "studio") refreshPreviewFrame();
+  if (pageId === "projects") renderProjectsAndVersions();
+  if (pageId === "assistant") renderProjectChat();
+  if (pageId === "library") renderLibrary();
+  if (pageId === "history") renderHistory();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goBack() {
+  if (isGameFullscreen()) {
+    exitGameFullscreen();
+    return;
+  }
+  if (!navStack.length) {
+    if (currentPageId !== "home") go("home", { fromBack: true });
+    return;
+  }
+  const prev = navStack.pop();
+  go(prev, { fromBack: true });
+}
+
+document.querySelectorAll(".nav button").forEach(btn => {
+  btn.addEventListener("click", () => go(btn.dataset.page));
+});
+
+/* ---------- BOTÃO TESTAR JOGO (REUTILIZA PRÉVIA EXISTENTE) ---------- */
+function openTestGame() {
+  if (currentPageId !== "studio") {
+    go("studio");
+  } else {
+    refreshPreviewFrame();
+  }
+  enterGameFullscreen();
+}
+
+function effectiveOrientation(val) {
+  if (val === "adaptive") return window.innerWidth < 680 ? "portrait" : "landscape";
+  return val || "landscape";
+}
+
+function setOrientation(val) {
+  const proj = getActiveProject();
+  if (proj) {
+    proj.orientation = val;
+    proj.updatedAt = new Date().toISOString();
+  }
+  const eff = effectiveOrientation(val);
+  document.getElementById("frameShell").classList.toggle("portrait", eff === "portrait");
+  document.getElementById("landBtn").classList.toggle("selected", eff === "landscape");
+  document.getElementById("portBtn").classList.toggle("selected", eff === "portrait");
+  const sel = document.getElementById("orientation");
+  if (sel && sel.value !== val) sel.value = val;
+  persistAppState();
+  updateShellSummary();
+  refreshPreviewFrame();
+}
+
+function syncProjectFieldsFromInputs() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  proj.name = document.getElementById("gameName").value.trim() || "Projeto sem título";
+  proj.genre = document.getElementById("gameGenre").value;
+  proj.engine = document.getElementById("engine").value;
+  proj.orientation = document.getElementById("orientation").value;
+  proj.perfProfile = document.getElementById("perfProfile").value;
+  proj.notes = document.getElementById("gameNotes").value;
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  updateShellSummary();
+  refreshPreviewFrame();
+}
+
+function saveCurrentProject(showAlert = false) {
+  syncProjectFieldsFromInputs();
+  const proj = getActiveProject();
+  persistAppState();
+  addHistory("Projeto salvo: " + proj.name);
+  if (showAlert) alert('Projeto "' + proj.name + '" salvo neste navegador.');
+}
+
+function createCheckpoint(label = "Checkpoint") {
+  const proj = getActiveProject();
+  if (!proj) return;
+  syncProjectFieldsFromInputs();
+  const snapshot = {
+    id: "ver-" + Date.now(),
+    label: label + " (" + nowTimeStr() + ")",
+    savedAt: new Date().toLocaleString("pt-BR"),
+    data: JSON.parse(JSON.stringify({
+      name: proj.name,
+      genre: proj.genre,
+      engine: proj.engine,
+      orientation: proj.orientation,
+      perfProfile: proj.perfProfile,
+      notes: proj.notes,
+      entities: proj.entities,
+      files: proj.files || {}
+    }))
+  };
+  proj.versions = proj.versions || [];
+  proj.versions.unshift(snapshot);
+  if (proj.versions.length > 25) proj.versions.length = 25;
+  persistAppState();
+  addHistory("Versão salva em " + proj.name + ": " + snapshot.label);
+  renderProjectsAndVersions();
+  updateShellSummary();
+}
+
+function restoreVersion(versionId) {
+  const proj = getActiveProject();
+  if (!proj) return;
+  const target = (proj.versions || []).find(v => v.id === versionId);
+  if (!target) return;
+
+  proj.versions.unshift({
+    id: "ver-safety-" + Date.now(),
+    label: "Backup automático antes de restaurar (" + nowTimeStr() + ")",
+    savedAt: new Date().toLocaleString("pt-BR"),
+    data: JSON.parse(JSON.stringify({
+      name: proj.name,
+      genre: proj.genre,
+      engine: proj.engine,
+      orientation: proj.orientation,
+      perfProfile: proj.perfProfile,
+      notes: proj.notes,
+      entities: proj.entities,
+      files: proj.files || {}
+    }))
+  });
+
+  Object.assign(proj, JSON.parse(JSON.stringify(target.data)));
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  loadActiveProjectToStudio();
+  renderProjectsAndVersions();
+  addHistory("Versão restaurada em " + proj.name + ": " + target.label);
+  alert("Versão restaurada com sucesso.");
+}
+
+/* ---------- GERENCIAMENTO ISOLADO DE PROJETOS E CONVERSAS ---------- */
+function selectProject(projectId) {
+  if (!appState.projects.some(p => p.id === projectId)) return;
+  if (pendingFileOps && pendingFileOps.projectId !== projectId) discardFileOps();
+  if (pendingSuggestedEntities && pendingSuggestedEntities.projectId !== projectId) discardSuggestedEntities();
+  clearPendingImage();
+  appState.activeProjectId = projectId;
+  persistAppState();
+  loadActiveProjectToStudio();
+  renderProjectChat();
+  renderHomeProjects();
+  renderProjectsAndVersions();
+  addHistory("Projeto aberto: " + getActiveProject().name);
+}
+
+function quickNewProject() {
+  const idx = appState.projects.length + 1;
+  const proj = createDefaultProject("proj-" + Date.now(), "Novo Jogo DNZ #" + idx);
+  appState.projects.unshift(proj);
+  appState.activeProjectId = proj.id;
+  discardFileOps();
+  discardSuggestedEntities();
+  clearPendingImage();
+  persistAppState();
+  loadActiveProjectToStudio();
+  renderProjectChat();
+  renderHomeProjects();
+  renderProjectsAndVersions();
+  addHistory("Novo projeto criado: " + proj.name);
+  go("studio");
+}
+
+function createProjectFromInput() {
+  const inp = document.getElementById("newProjTitle");
+  const name = (inp.value || "").trim() || ("Projeto DNZ " + (appState.projects.length + 1));
+  const proj = createDefaultProject("proj-" + Date.now(), name);
+  appState.projects.unshift(proj);
+  appState.activeProjectId = proj.id;
+  inp.value = "";
+  discardFileOps();
+  discardSuggestedEntities();
+  clearPendingImage();
+  persistAppState();
+  loadActiveProjectToStudio();
+  renderProjectChat();
+  renderHomeProjects();
+  renderProjectsAndVersions();
+  addHistory("Projeto criado: " + proj.name);
+}
+
+function deleteProject(projectId) {
+  if (appState.projects.length <= 1) {
+    alert("É necessário manter pelo menos 1 projeto no estúdio.");
+    return;
+  }
+  const target = appState.projects.find(p => p.id === projectId);
+  if (!target) return;
+  if (!confirm('Excluir permanentemente o projeto "' + target.name + '" e sua conversa? Os demais projetos não serão afetados.')) return;
+
+  if (pendingFileOps && pendingFileOps.projectId === projectId) discardFileOps();
+  if (pendingSuggestedEntities && pendingSuggestedEntities.projectId === projectId) discardSuggestedEntities();
+
+  appState.projects = appState.projects.filter(p => p.id !== projectId);
+  if (appState.activeProjectId === projectId) {
+    appState.activeProjectId = appState.projects[0].id;
+    clearPendingImage();
+  }
+  persistAppState();
+  loadActiveProjectToStudio();
+  renderProjectChat();
+  renderHomeProjects();
+  renderProjectsAndVersions();
+  addHistory("Projeto excluído: " + target.name);
+}
+
+function clearCurrentProjectChat() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  if (!confirm('Limpar apenas a conversa atual do projeto "' + proj.name + '"? Os arquivos do jogo e os outros projetos permanecerão intactos.')) return;
+  proj.chatMessages = [{ role: "ai", text: DEFAULT_CHAT_WELCOME }];
+  proj.chatHistory = [];
+  discardFileOps();
+  discardSuggestedEntities();
+  clearPendingImage();
+  document.getElementById("visualPlanBox").classList.add("hidden");
+  document.getElementById("buildStatusBar").classList.add("hidden");
+  persistAppState();
+  renderProjectChat();
+  addHistory("Conversa limpa em " + proj.name);
+}
+
+function renderProjectChat() {
+  const proj = getActiveProject();
+  const chat = document.getElementById("chat");
+  if (!proj || !chat) return;
+  chat.innerHTML = "";
+  (proj.chatMessages || []).forEach(m => {
+    const div = document.createElement("div");
+    div.className = "bubble " + (m.role === "user" ? "user" : m.error ? "ai error" : "ai");
+    div.textContent = m.text;
+    if (m.hasImage) {
+      const badge = document.createElement("div");
+      badge.className = "chat-img-tag";
+      badge.textContent = "🖼️ Imagem de referência analisada";
+      div.append(badge);
+    }
+    chat.append(div);
+  });
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function appendProjectMessage(proj, role, text, extra) {
+  proj.chatMessages = proj.chatMessages || [];
+  proj.chatMessages.push(Object.assign({ role, text }, extra || {}));
+  if (proj.chatMessages.length > 60) proj.chatMessages = proj.chatMessages.slice(-60);
+  persistAppState();
+  if (getActiveProject().id === proj.id) {
+    renderProjectChat();
+  }
+}
+
+function mapCategoryToKind(category) {
+  switch (category) {
+    case "Personagens e NPCs": return "npc";
+    case "Inimigos e chefes": return "enemy";
+    case "Árvores e vegetação": return "tree";
+    case "Casas, castelos e construções": return "structure";
+    case "Armas e equipamentos": return "weapon";
+    case "Veículos": return "vehicle";
+    default: return "prop";
+  }
+}
+
+function addEntityFromForm() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  const name = (document.getElementById("entName").value || "").trim() || ("Objeto " + (proj.entities.length + 1));
+  const category = document.getElementById("entCategory").value;
+  const behavior = document.getElementById("entBehavior").value;
+  const color = document.getElementById("entColor").value || "#22d3ee";
+  const assetRef = document.getElementById("entAssetRef").value || "";
+  const kind = behavior === "player" ? "player" : mapCategoryToKind(category);
+
+  proj.entities.push({
+    id: "ent-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+    name,
+    category,
+    kind,
+    x: 90 + ((proj.entities.length * 68) % 360),
+    y: behavior === "player" ? 150 : 120 + ((proj.entities.length * 24) % 90),
+    color,
+    behavior,
+    assetRef
+  });
+  document.getElementById("entName").value = "";
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  renderEntities();
+  updateShellSummary();
+  refreshPreviewFrame();
+  addHistory("Objeto adicionado à cena: " + name);
+}
+
+function removeEntity(entId) {
+  const proj = getActiveProject();
+  if (!proj) return;
+  proj.entities = proj.entities.filter(e => e.id !== entId);
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  renderEntities();
+  updateShellSummary();
+  refreshPreviewFrame();
+}
+
+function clearEntities() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  proj.entities = [];
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  renderEntities();
+  updateShellSummary();
+  refreshPreviewFrame();
+  addHistory("Objetos da cena removidos em " + proj.name);
+}
+
+function renderEntities() {
+  const proj = getActiveProject();
+  const list = document.getElementById("entityList");
+  const countBadge = document.getElementById("editorEntityCount");
+  if (!proj || !list) return;
+  countBadge.textContent = proj.entities.length + (proj.entities.length === 1 ? " objeto" : " objetos");
+
+  if (!proj.entities.length) {
+    list.innerHTML = '<div class="small muted">Nenhum objeto na cena ainda. Adicione itens manualmente ou pela Biblioteca.</div>';
+    return;
+  }
+
+  list.innerHTML = "";
+  proj.entities.forEach(ent => {
+    const row = document.createElement("div");
+    row.className = "entity-item";
+    const left = document.createElement("div");
+    left.innerHTML = '<span class="dot" style="background:' + escapeHtml(ent.color) + ';margin-right:7px"></span><b>' +
+      escapeHtml(ent.name) + '</b> <span class="muted">· ' + escapeHtml(ent.category) + '</span>' +
+      (ent.assetRef ? '<div class="small muted">Asset: ' + escapeHtml(ent.assetRef) + "</div>" : "");
+    const btn = document.createElement("button");
+    btn.className = "danger small";
+    btn.textContent = "Remover";
+    btn.onclick = () => removeEntity(ent.id);
+    row.append(left, btn);
+    list.append(row);
+  });
+}
+
+function refreshAssetSelect() {
+  const sel = document.getElementById("entAssetRef");
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Nenhum arquivo vinculado</option>';
+  sessionAssets.forEach(a => {
+    const opt = document.createElement("option");
+    opt.value = a.name;
+    opt.textContent = a.name + " (" + a.ext.toUpperCase() + ")";
+    sel.append(opt);
+  });
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ===== V2.3: TEMPLATES 3D ARTICULADOS (Three.js r128) — HUMANOIDES, QUADRÚPEDES, ANIMAÇÕES E CENÁRIO COMPOSTO ===== */
+const DNZ_TPL3D = {
+  cena: {
+    "index.html": `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Cena 3D Articulada — DNZ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">Cena 3D Articulada · Arraste para girar · Botões para zoom/ação</div>
+<div id="msg"></div>
+<div id="btns">
+  <button id="act">⚔️</button>
+  <button id="zin">＋</button>
+  <button id="zout">－</button>
+  <button id="auto">Auto</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>
+<script src="main.js"><\/script>
+</body>
+</html>`,
+    "style.css": `html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;font-family:system-ui,sans-serif;color:#eaf2ff}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;right:64px;font-size:12px;background:rgba(8,14,28,.72);padding:7px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.25);pointer-events:none}
+#msg{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;background:#0b1220}
+#btns{position:fixed;right:12px;bottom:14px;display:flex;gap:8px}
+#btns button{min-width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(15,24,42,.88);color:#fff;font-size:16px;font-weight:700;touch-action:manipulation}`,
+    "main.js": `(function () {
+  var msg = document.getElementById('msg'), hud = document.getElementById('hud');
+  if (typeof THREE === 'undefined') { msg.textContent = 'Motor 3D não carregou (verifique a internet)'; msg.style.display = 'flex'; return; }
+
+  var canvas = document.getElementById('game');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x13243b);
+  scene.fog = new THREE.Fog(0x13243b, 18, 48);
+
+  var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.8));
+  var sun = new THREE.DirectionalLight(0xfff7ed, 1.0);
+  sun.position.set(8, 14, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  var sc = sun.shadow.camera; sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14;
+  scene.add(sun);
+
+  // Terreno composto com clareira central, lago e pedras
+  var ground = new THREE.Mesh(new THREE.CylinderGeometry(22, 24, 1.2, 32), new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.9 }));
+  ground.position.y = -0.6; ground.receiveShadow = true; scene.add(ground);
+
+  var pathRing = new THREE.Mesh(new THREE.RingGeometry(3.2, 5.2, 32), new THREE.MeshStandardMaterial({ color: 0x9c8265, roughness: 1 }));
+  pathRing.rotation.x = -Math.PI / 2; pathRing.position.y = 0.02; pathRing.receiveShadow = true; scene.add(pathRing);
+
+  var pond = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2, metalness: 0.3 }));
+  pond.position.set(-6.5, 0.02, -4.5); scene.add(pond);
+
+  // Árvores compostas (tronco + múltiplas copas)
+  function createTree(x, z, s) {
+    var g = new THREE.Group();
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * s, 0.3 * s, 1.8 * s, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 }));
+    trunk.position.y = 0.9 * s; trunk.castShadow = true; g.add(trunk);
+    var c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 * s, 1), new THREE.MeshStandardMaterial({ color: 0x1b4332 }));
+    c1.position.set(0, 2.2 * s, 0); c1.castShadow = true; g.add(c1);
+    var c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 * s, 1), new THREE.MeshStandardMaterial({ color: 0x40916c }));
+    c2.position.set(0.45 * s, 2.7 * s, 0.25 * s); c2.castShadow = true; g.add(c2);
+    g.position.set(x, 0, z);
+    g.rotation.y = x * 1.3;
+    scene.add(g);
+  }
+  [[-8, 5, 1.1], [7, -6, 1.25], [8.5, 4.5, 0.95], [-5, -9, 1.15], [3, 9, 1.05]].forEach(function (t) { createTree(t[0], t[1], t[2]); });
+
+  // Ruína/Santuário com pilares e arco
+  var shrine = new THREE.Group();
+  var base = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.35, 2.4), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+  base.position.y = 0.17; base.receiveShadow = true; base.castShadow = true; shrine.add(base);
+  [-1.2, 1.2].forEach(function (px) {
+    var col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.4, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+    col.position.set(px, 1.5, 0); col.castShadow = true; shrine.add(col);
+  });
+  var lintel = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.36, 0.75), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+  lintel.position.set(0, 2.8, 0); lintel.castShadow = true; shrine.add(lintel);
+  shrine.position.set(0, 0, -7.5);
+  scene.add(shrine);
+
+  // Personagem humanoide articulado (pelve, tronco, cabeça, ombros/braços/mãos, quadris/pernas/pés + espada)
+  function createHumanoid() {
+    var root = new THREE.Group();
+    var armorMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.25, roughness: 0.5 });
+    var skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd5b5, roughness: 0.7 });
+    var darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+
+    var pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.26, 0.34), darkMat);
+    pelvis.position.y = 0.95; pelvis.castShadow = true; root.add(pelvis);
+
+    var torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.38), armorMat);
+    torso.position.y = 0.48; torso.castShadow = true; pelvis.add(torso);
+
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), skinMat);
+    head.position.y = 0.62; head.castShadow = true; torso.add(head);
+
+    var visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.14), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1 }));
+    visor.position.set(0, 0.03, 0.22); head.add(visor);
+
+    function makeArm(side) {
+      var shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.46, 0.26, 0);
+      var upper = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.56, 10), armorMat);
+      upper.position.y = -0.26; upper.castShadow = true; shoulder.add(upper);
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), skinMat);
+      hand.position.y = -0.58; hand.castShadow = true; shoulder.add(hand);
+      torso.add(shoulder);
+      return shoulder;
+    }
+    var leftArm = makeArm(-1), rightArm = makeArm(1);
+
+    // Espada na mão direita
+    var blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 0.14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 }));
+    blade.position.set(0, -0.72, 0.34); blade.rotation.x = Math.PI * 0.38; blade.castShadow = true;
+    rightArm.add(blade);
+
+    function makeLeg(side) {
+      var hip = new THREE.Group();
+      hip.position.set(side * 0.18, -0.1, 0);
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.72, 10), darkMat);
+      leg.position.y = -0.36; leg.castShadow = true; hip.add(leg);
+      var foot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.34), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      foot.position.set(0, -0.76, 0.07); foot.castShadow = true; hip.add(foot);
+      pelvis.add(hip);
+      return hip;
+    }
+    var leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
+
+    return { root: root, pelvis: pelvis, torso: torso, leftArm: leftArm, rightArm: rightArm, leftLeg: leftLeg, rightLeg: rightLeg };
+  }
+
+  var hero = createHumanoid();
+  scene.add(hero.root);
+
+  var yaw = 0.55, pitch = 0.36, dist = 6.5, auto = true, attackTimer = 0, frames = 0;
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize); resize();
+
+  var drag = null;
+  canvas.addEventListener('pointerdown', function (e) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; auto = false; });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    yaw -= (e.clientX - drag.x) * 0.009;
+    pitch = Math.min(1.2, Math.max(0.12, pitch + (e.clientY - drag.y) * 0.007));
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  canvas.addEventListener('pointerup', function () { drag = null; });
+  canvas.addEventListener('pointercancel', function () { drag = null; });
+
+  document.getElementById('zin').onclick = function () { dist = Math.max(3.5, dist - 1.2); };
+  document.getElementById('zout').onclick = function () { dist = Math.min(16, dist + 1.2); };
+  document.getElementById('auto').onclick = function () { auto = !auto; };
+  document.getElementById('act').onclick = function () { attackTimer = 0.45; };
+
+  var clock = new THREE.Clock();
+  function loop() {
+    requestAnimationFrame(loop);
+    var dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    // Ciclo contínuo de caminhada + repouso + ataque sob demanda
+    var walk = Math.sin(t * 4.5);
+    hero.leftLeg.rotation.x = walk * 0.55;
+    hero.rightLeg.rotation.x = -walk * 0.55;
+    hero.leftArm.rotation.x = -walk * 0.45;
+    hero.pelvis.position.y = 0.95 + Math.abs(Math.cos(t * 4.5)) * 0.05;
+    if (attackTimer > 0) {
+      attackTimer -= dt;
+      hero.rightArm.rotation.x = -1.6 + Math.sin((0.45 - attackTimer) * 14) * 1.4;
+      hero.torso.rotation.y = 0.35;
+    } else {
+      hero.rightArm.rotation.x = walk * 0.45;
+      hero.torso.rotation.y = Math.sin(t * 1.5) * 0.08;
+    }
+    if (auto) yaw += dt * 0.35;
+    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist + 1.2, Math.cos(yaw) * Math.cos(pitch) * dist);
+    camera.lookAt(0, 1.3, 0);
+    renderer.render(scene, camera);
+    frames++; window.__dnzFrames = frames;
+    if (frames % 30 === 0) hud.textContent = 'Cena 3D Articulada · Personagem humanoide + cenário composto · toque ⚔️ para atacar';
+  }
+  loop();
+})();`
+  },
+  jogo: {
+    "index.html": `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Guardião do Vale 3D — DNZ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"></div>
+<div id="msg"><div><h2 id="mt"></h2><p id="ms"></p><button id="again">Jogar de novo</button></div></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="atkBtn" type="button">⚔️ ATACAR</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>
+<script src="main.js"><\/script>
+</body>
+</html>`,
+    "style.css": `html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;font-family:system-ui,sans-serif;color:#eaf2ff}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;right:64px;font-size:13px;font-weight:700;background:rgba(8,14,28,.75);padding:7px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.25);pointer-events:none}
+#msg{display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(5,10,20,.86);z-index:10}
+#msg button{font-size:17px;padding:12px 24px;border-radius:12px;border:0;background:#22d3ee;color:#041018;font-weight:800}
+#joy{position:fixed;left:18px;bottom:20px;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.32);touch-action:none}
+#knob{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(34,211,238,.7);pointer-events:none}
+#atkBtn{position:fixed;right:18px;bottom:28px;height:68px;padding:0 18px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#7c3aed,#0284c7);color:#fff;font-weight:800;font-size:14px;touch-action:manipulation}`,
+    "main.js": `(function () {
+  var hud = document.getElementById('hud'), msg = document.getElementById('msg'), mt = document.getElementById('mt'), ms = document.getElementById('ms');
+  var joyEl = document.getElementById('joy'), knob = document.getElementById('knob');
+  if (typeof THREE === 'undefined') { mt.textContent = 'Motor 3D não carregou (verifique a internet)'; msg.style.display = 'flex'; document.getElementById('again').style.display = 'none'; return; }
+
+  var canvas = document.getElementById('game');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x6ba4d9);
+  scene.fog = new THREE.Fog(0x6ba4d9, 24, 62);
+
+  var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.8));
+  var sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
+  sun.position.set(10, 16, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  var sc = sun.shadow.camera; sc.left = -24; sc.right = 24; sc.top = 24; sc.bottom = -24;
+  scene.add(sun);
+
+  var LIM = 20;
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(LIM * 2 + 8, LIM * 2 + 8), new THREE.MeshStandardMaterial({ color: 0x3b7a57, roughness: 0.92 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  // Árvores compostas e rochas variadas
+  for (var i = 0; i < 16; i++) {
+    var tr = new THREE.Group();
+    var s = 0.85 + (i % 4) * 0.18;
+    var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.32 * s, 1.8 * s, 8), new THREE.MeshStandardMaterial({ color: 0x5c4033 }));
+    tk.position.y = 0.9 * s; tk.castShadow = true;
+    var lf1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15 * s, 1), new THREE.MeshStandardMaterial({ color: 0x1b4332 }));
+    lf1.position.y = 2.2 * s; lf1.castShadow = true;
+    var lf2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 * s, 1), new THREE.MeshStandardMaterial({ color: 0x2d6a4f }));
+    lf2.position.set(0.4 * s, 2.75 * s, 0.2 * s); lf2.castShadow = true;
+    tr.add(tk); tr.add(lf1); tr.add(lf2);
+    var ang = (i / 16) * Math.PI * 2;
+    var rad = 11 + (i % 3) * 4.5;
+    tr.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
+    tr.rotation.y = ang;
+    scene.add(tr);
+  }
+
+  // Construtor de personagem humanoide articulado
+  function createHero() {
+    var root = new THREE.Group();
+    var armor = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.25, roughness: 0.45 });
+    var skin = new THREE.MeshStandardMaterial({ color: 0xfcd5b5 });
+    var pants = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+
+    var pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 0.32), pants);
+    pelvis.position.y = 0.92; pelvis.castShadow = true; root.add(pelvis);
+
+    var torso = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.7, 0.36), armor);
+    torso.position.y = 0.46; torso.castShadow = true; pelvis.add(torso);
+
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 12), skin);
+    head.position.y = 0.6; head.castShadow = true; torso.add(head);
+
+    var visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.12), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7 }));
+    visor.position.set(0, 0.03, 0.21); head.add(visor);
+
+    function arm(side) {
+      var piv = new THREE.Group(); piv.position.set(side * 0.44, 0.25, 0);
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.54, 8), armor);
+      m.position.y = -0.25; m.castShadow = true; piv.add(m);
+      var h = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), skin);
+      h.position.y = -0.55; piv.add(h);
+      torso.add(piv);
+      return piv;
+    }
+    var lArm = arm(-1), rArm = arm(1);
+    var sword = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 0.15), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.85, roughness: 0.2 }));
+    sword.position.set(0, -0.74, 0.38); sword.rotation.x = Math.PI * 0.4; sword.castShadow = true;
+    rArm.add(sword);
+
+    function leg(side) {
+      var piv = new THREE.Group(); piv.position.set(side * 0.17, -0.1, 0);
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.7, 8), pants);
+      m.position.y = -0.35; m.castShadow = true; piv.add(m);
+      var ft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.32), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      ft.position.set(0, -0.73, 0.06); piv.add(ft);
+      pelvis.add(piv);
+      return piv;
+    }
+    var lLeg = leg(-1), rLeg = leg(1);
+    return { root: root, pelvis: pelvis, torso: torso, lArm: lArm, rArm: rArm, lLeg: lLeg, rLeg: rLeg };
+  }
+
+  // Construtor de criatura quadrúpede articulada (Lobo Sombrio — silhueta totalmente distinta do humanoide)
+  function createWolf() {
+    var root = new THREE.Group();
+    var fur = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+    var eyeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626 });
+
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 1.15), fur);
+    body.position.y = 0.62; body.castShadow = true; root.add(body);
+
+    var neck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.38, 0.36), fur);
+    neck.position.set(0, 0.22, 0.52); neck.rotation.x = -0.45; neck.castShadow = true; body.add(neck);
+
+    var head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.32, 0.44), fur);
+    head.position.set(0, 0.16, 0.24); head.castShadow = true; neck.add(head);
+
+    var snout = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.28), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    snout.position.set(0, -0.05, 0.3); head.add(snout);
+
+    [-0.11, 0.11].forEach(function (ex) {
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), eyeMat);
+      eye.position.set(ex, 0.05, 0.22); head.add(eye);
+      var ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 5), fur);
+      ear.position.set(ex * 1.1, 0.24, -0.05); head.add(ear);
+    });
+
+    var tail = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.65, 6), fur);
+    tail.position.set(0, 0.1, -0.72); tail.rotation.x = -0.9; body.add(tail);
+
+    function paw(x, z) {
+      var piv = new THREE.Group(); piv.position.set(x, -0.18, z);
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.46, 6), fur);
+      leg.position.y = -0.22; leg.castShadow = true; piv.add(leg);
+      body.add(piv);
+      return piv;
+    }
+    var fl = paw(-0.2, 0.38), fr = paw(0.2, 0.38), bl = paw(-0.2, -0.38), br = paw(0.2, -0.38);
+    return { root: root, fl: fl, fr: fr, bl: bl, br: br, tail: tail, phase: Math.random() * 6 };
+  }
+
+  var hero = createHero();
+  scene.add(hero.root);
+
+  var crystals = [], wolves = [], score = 0, lives = 3, over = true, yaw = 0, keys = {}, joy = { x: 0, y: 0 }, TOTAL = 8, tLeft = 75, atkTime = 0;
+  var crysMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, roughness: 0.2 });
+
+  function rnd() { return (Math.random() * 2 - 1) * (LIM - 3); }
+  function triggerAttack() { if (!over && atkTime <= 0) atkTime = 0.38; }
+  document.getElementById('atkBtn').onclick = triggerAttack;
+
+  function reset() {
+    crystals.forEach(function (c) { scene.remove(c); });
+    wolves.forEach(function (w) { scene.remove(w.root); });
+    crystals = []; wolves = [];
+    for (var i = 0; i < TOTAL; i++) {
+      var c = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), crysMat);
+      c.position.set(rnd(), 0.95, rnd()); c.castShadow = true; scene.add(c); crystals.push(c);
+    }
+    for (var j = 0; j < 4; j++) {
+      var w = createWolf();
+      w.root.position.set(rnd(), 0, rnd());
+      if (Math.hypot(w.root.position.x, w.root.position.z) < 6) w.root.position.x += 8;
+      scene.add(w.root); wolves.push(w);
+    }
+    hero.root.position.set(0, 0, 0);
+    score = 0; lives = 3; tLeft = 75; atkTime = 0; over = false; msg.style.display = 'none';
+  }
+  function finish(win) {
+    over = true;
+    mt.textContent = win ? 'Vale Protegido! 🎉' : 'Fim da Expedição';
+    ms.textContent = 'Cristais coletados: ' + score + '/' + TOTAL;
+    msg.style.display = 'flex';
+  }
+  document.getElementById('again').onclick = reset;
+
+  function resize() { var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', resize); resize();
+  window.addEventListener('keydown', function (e) {
+    var k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === ' ' || k === 'j' || k === 'enter') triggerAttack();
+  });
+  window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+
+  var jid = null;
+  function jmove(e) {
+    var r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dx = e.clientX - cx, dy = e.clientY - cy, m = Math.hypot(dx, dy), max = 46;
+    if (m > max) { dx = dx / m * max; dy = dy / m * max; }
+    joy.x = dx / max; joy.y = dy / max;
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }
+  joyEl.addEventListener('pointerdown', function (e) { jid = e.pointerId; joyEl.setPointerCapture(jid); jmove(e); });
+  joyEl.addEventListener('pointermove', function (e) { if (e.pointerId === jid) jmove(e); });
+  function jend(e) { if (e.pointerId !== jid) return; jid = null; joy.x = 0; joy.y = 0; knob.style.transform = 'translate(0,0)'; }
+  joyEl.addEventListener('pointerup', jend); joyEl.addEventListener('pointercancel', jend);
+
+  var lastX = null;
+  canvas.addEventListener('pointerdown', function (e) { lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) { if (lastX !== null) { yaw -= (e.clientX - lastX) * 0.008; lastX = e.clientX; } });
+  canvas.addEventListener('pointerup', function () { lastX = null; });
+  canvas.addEventListener('pointercancel', function () { lastX = null; });
+
+  function update(dt, t) {
+    var mx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
+    var mz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + joy.y;
+    var len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
+    var dx = mx * Math.cos(yaw) + mz * Math.sin(yaw), dz = -mx * Math.sin(yaw) + mz * Math.cos(yaw);
+    hero.root.position.x = Math.max(-LIM, Math.min(LIM, hero.root.position.x + dx * 7.5 * dt));
+    hero.root.position.z = Math.max(-LIM, Math.min(LIM, hero.root.position.z + dz * 7.5 * dt));
+
+    // Animação articulada do herói (corrida vs repouso + ataque)
+    if (len > 0.08) {
+      hero.root.rotation.y = Math.atan2(dx, dz);
+      var run = Math.sin(t * 11 * len);
+      hero.lLeg.rotation.x = run * 0.7;
+      hero.rLeg.rotation.x = -run * 0.7;
+      hero.lArm.rotation.x = -run * 0.6;
+      hero.pelvis.position.y = 0.92 + Math.abs(Math.cos(t * 11 * len)) * 0.07;
+    } else {
+      hero.lLeg.rotation.x *= 0.85;
+      hero.rLeg.rotation.x *= 0.85;
+      hero.lArm.rotation.x = Math.sin(t * 2) * 0.08;
+      hero.pelvis.position.y = 0.92 + Math.sin(t * 2.5) * 0.02;
+    }
+
+    if (atkTime > 0) {
+      atkTime -= dt;
+      hero.rArm.rotation.x = -1.7 + Math.sin((0.38 - atkTime) * 16) * 1.5;
+      hero.torso.rotation.y = 0.4;
+    } else {
+      hero.rArm.rotation.x = len > 0.08 ? Math.sin(t * 11 * len) * 0.6 : -Math.sin(t * 2) * 0.08;
+      hero.torso.rotation.y *= 0.85;
+    }
+
+    for (var i = crystals.length - 1; i >= 0; i--) {
+      crystals[i].rotation.y += dt * 2.8;
+      crystals[i].position.y = 0.95 + Math.sin(t * 3 + i) * 0.14;
+      if (Math.hypot(crystals[i].position.x - hero.root.position.x, crystals[i].position.z - hero.root.position.z) < 1.3) {
+        scene.remove(crystals[i]); crystals.splice(i, 1); score++;
+      }
+    }
+
+    for (var j = wolves.length - 1; j >= 0; j--) {
+      var w = wolves[j];
+      var ex = hero.root.position.x - w.root.position.x, ez = hero.root.position.z - w.root.position.z;
+      var d = Math.hypot(ex, ez) || 1;
+      w.root.rotation.y = Math.atan2(ex, ez);
+      var sp = 2.6 + score * 0.2;
+      w.root.position.x += ex / d * sp * dt;
+      w.root.position.z += ez / d * sp * dt;
+      var stride = Math.sin(t * 10 + w.phase);
+      w.fl.rotation.x = stride * 0.65; w.br.rotation.x = stride * 0.65;
+      w.fr.rotation.x = -stride * 0.65; w.bl.rotation.x = -stride * 0.65;
+      w.tail.rotation.z = Math.sin(t * 8 + w.phase) * 0.35;
+
+      if (atkTime > 0 && d < 2.2) {
+        w.root.position.set(rnd(), 0, rnd());
+        score++;
+      } else if (d < 1.15) {
+        lives--;
+        w.root.position.set(rnd(), 0, rnd());
+      }
+    }
+
+    tLeft -= dt;
+    if (crystals.length === 0) finish(true);
+    else if (lives <= 0 || tLeft <= 0) finish(false);
+  }
+
+  var clock = new THREE.Clock();
+  function loop() {
+    requestAnimationFrame(loop);
+    var dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    if (!over) update(dt, t);
+    camera.position.set(hero.root.position.x + Math.sin(yaw) * 9.5, 7.2, hero.root.position.z + Math.cos(yaw) * 9.5);
+    camera.lookAt(hero.root.position.x, 1.1, hero.root.position.z);
+    hud.textContent = 'Cristais: ' + score + '  ·  Vidas: ' + lives + '  ·  Tempo: ' + Math.max(0, Math.ceil(tLeft)) + 's';
+    renderer.render(scene, camera);
+    window.__dnzFrames = (window.__dnzFrames || 0) + 1;
+  }
+  reset(); loop();
+})();`
+  }
+};
+
+function applyTemplate3D(kind) {
+  const proj = getActiveProject();
+  if (!proj) { alert("Abra ou crie um projeto primeiro."); return; }
+  const tpl = DNZ_TPL3D[kind];
+  if (!tpl) return;
+  const base = proj.files || {};
+  const clash = Object.keys(tpl).filter(n => (n in base) && base[n] !== tpl[n]);
+  if (clash.length && !confirm("Isto vai substituir estes arquivos do projeto: " + clash.join(", ") + ".\n\nUm checkpoint será criado antes (dá para restaurar). Continuar?")) return;
+  createCheckpoint("Antes de aplicar modelo 3D");
+  proj.files = Object.assign({}, base, tpl);
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  refreshPreviewFrame();
+  updateShellSummary();
+  addHistory("Modelo 3D articulado (" + (kind === "cena" ? "cena" : "jogo") + ") aplicado em " + proj.name);
+}
+
+/* Prévia 2D padrão evoluída (personagens articulados no Canvas 2D + camadas de cenário + partículas) */
+function refreshPreviewFrame() {
+  const proj = getActiveProject();
+  const frame = document.getElementById("previewFrame");
+  if (!proj || !frame) return;
+
+  const effOrient = effectiveOrientation(proj.orientation);
+  document.getElementById("frameShell").classList.toggle("portrait", effOrient === "portrait");
+  const realHtml = window.DNZFS && DNZFS.buildPreviewHtml(proj.files);
+  clearPreviewErrors();
+  if (realHtml) { frame.srcdoc = realHtml; return; }
+
+  const payload = JSON.stringify({
+    name: proj.name,
+    genre: proj.genre,
+    engine: proj.engine,
+    orientation: effOrient,
+    entities: proj.entities
+  }).replace(/</g, "\u003c");
+
+  frame.srcdoc = `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#091221;font-family:system-ui,sans-serif;color:#eef4ff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .hud{position:fixed;top:8px;left:8px;right:64px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:11px}
+  .pill{background:rgba(10,18,34,.8);border:1px solid rgba(148,163,184,.25);padding:4px 8px;border-radius:8px}
+  .touch{position:fixed;bottom:10px;right:10px;display:flex;gap:6px}
+  .touch button{width:42px;height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(20,33,56,.88);color:#fff;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hud">
+  <span class="pill" id="titlePill"></span>
+  <span class="pill">Setas/WASD ou botões movem</span>
+</div>
+<canvas id="c"></canvas>
+<div class="touch">
+  <button id="leftBtn">◀</button>
+  <button id="upBtn">▲</button>
+  <button id="rightBtn">▶</button>
+</div>
+<script>
+const cfg = ${payload};
+document.getElementById("titlePill").textContent = cfg.name + " · " + cfg.genre;
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const keys = {};
+let touchDir = 0, touchJump = false;
+window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+document.getElementById("leftBtn").addEventListener("pointerdown", () => touchDir = -1);
+document.getElementById("leftBtn").addEventListener("pointerup", () => touchDir = 0);
+document.getElementById("rightBtn").addEventListener("pointerdown", () => touchDir = 1);
+document.getElementById("rightBtn").addEventListener("pointerup", () => touchDir = 0);
+document.getElementById("upBtn").addEventListener("pointerdown", () => touchJump = true);
+document.getElementById("upBtn").addEventListener("pointerup", () => touchJump = false);
+
+const items = (cfg.entities || []).map((e, i) => ({
+  ...e,
+  px: typeof e.x === "number" ? e.x : 70 + i * 65,
+  py: typeof e.y === "number" ? e.y : 140,
+  dir: 1,
+  facing: 1,
+  moving: false
+}));
+
+function resize(){
+  canvas.width = canvas.clientWidth || 320;
+  canvas.height = canvas.clientHeight || 200;
+}
+resize();
+window.addEventListener("resize", resize);
+
+function drawTree(x, y, c) {
+  ctx.fillStyle = "#5c4033";
+  ctx.fillRect(x - 4, y - 22, 8, 22);
+  ctx.fillStyle = c || "#22c55e";
+  ctx.beginPath(); ctx.arc(x, y - 28, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#15803d";
+  ctx.beginPath(); ctx.arc(x + 7, y - 23, 11, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawHumanoid2D(it, x, y, t) {
+  const swing = it.moving ? Math.sin(t * 12) * 6 : Math.sin(t * 2) * 1.5;
+  // Sombra no solo
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.beginPath(); ctx.ellipse(x, y + 2, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // Pernas articuladas
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(x - 3, y - 12); ctx.lineTo(x - 4 - swing, y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 3, y - 12); ctx.lineTo(x + 4 + swing, y); ctx.stroke();
+  // Tronco
+  ctx.fillStyle = it.color || "#22d3ee";
+  ctx.beginPath(); ctx.roundRect(x - 8, y - 28, 16, 17, 4); ctx.fill();
+  // Braços
+  ctx.strokeStyle = it.color || "#22d3ee"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - 8, y - 25); ctx.lineTo(x - 12 + swing, y - 15); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 8, y - 25); ctx.lineTo(x + 12 - swing, y - 15); ctx.stroke();
+  // Cabeça + visor direcional
+  ctx.fillStyle = "#fde68a";
+  ctx.beginPath(); ctx.arc(x, y - 35, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(x + (it.facing > 0 ? 1 : -6), y - 37, 5, 2.5);
+}
+
+function loop(now){
+  const t = now * 0.001;
+  const w = canvas.width, h = canvas.height;
+  const groundY = Math.round(h * 0.74);
+  ctx.clearRect(0,0,w,h);
+
+  const sky = ctx.createLinearGradient(0,0,0,groundY);
+  sky.addColorStop(0,"#0b1730");
+  sky.addColorStop(1,"#1b365d");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,w,groundY);
+
+  // Montanhas de fundo em camada
+  ctx.fillStyle = "#122645";
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  for (let mx = 0; mx <= w + 80; mx += 80) {
+    ctx.lineTo(mx, groundY - 35 - ((mx * 17) % 38));
+  }
+  ctx.lineTo(w, groundY);
+  ctx.fill();
+
+  // Solo com faixa de grama
+  ctx.fillStyle = "#14302b";
+  ctx.fillRect(0,groundY,w,h-groundY);
+  ctx.fillStyle = "#10b981";
+  ctx.fillRect(0,groundY,w,3);
+
+  const moveX = (keys["arrowright"]||keys["d"]?1:0) - (keys["arrowleft"]||keys["a"]?1:0) + touchDir;
+  const moveY = (keys["arrowdown"]||keys["s"]?1:0) - (keys["arrowup"]||keys["w"]||touchJump?1:0);
+
+  for (const it of items){
+    if (it.behavior === "player") {
+      it.px = Math.max(20, Math.min(w - 20, it.px + moveX * 3.2));
+      it.py = Math.max(48, Math.min(groundY, it.py + moveY * 2.5));
+      it.moving = Math.abs(moveX) > 0.1 || Math.abs(moveY) > 0.1;
+      if (moveX !== 0) it.facing = moveX > 0 ? 1 : -1;
+    } else if (it.behavior === "patrol") {
+      it.px += it.dir * 1.4;
+      it.moving = true;
+      it.facing = it.dir;
+      if (it.px < 26 || it.px > w - 26) it.dir *= -1;
+    }
+    const drawY = it.behavior === "player" ? it.py : groundY;
+    if (it.kind === "tree") {
+      drawTree(it.px, groundY, it.color);
+    } else {
+      drawHumanoid2D(it, it.px, drawY, t);
+    }
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "11px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(it.name, it.px, drawY - 47);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+<\/script>
+</body></html>`;
+}
+
+function loadActiveProjectToStudio() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  if (pendingFileOps && pendingFileOps.projectId !== proj.id) discardFileOps();
+  document.getElementById("gameName").value = proj.name || "";
+  document.getElementById("gameGenre").value = proj.genre || "Aventura e Exploração";
+  document.getElementById("engine").value = proj.engine || "Web — HTML / Canvas / Three.js / Phaser";
+  document.getElementById("orientation").value = proj.orientation || "landscape";
+  document.getElementById("perfProfile").value = proj.perfProfile || "Equilibrado — recomendado para celular";
+  document.getElementById("gameNotes").value = proj.notes || "";
+  renderEntities();
+  setOrientation(proj.orientation || "landscape");
+  updateShellSummary();
+}
+
+function updateShellSummary() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  const eff = effectiveOrientation(proj.orientation);
+  document.getElementById("topProjectLabel").textContent = proj.name;
+  document.getElementById("sideProjectName").textContent = proj.name;
+  document.getElementById("sideProjectMeta").textContent =
+    (proj.engine.split("—")[0] || "Web").trim() + " · " +
+    (eff === "portrait" ? "Vertical" : "Horizontal") + " · " +
+    proj.entities.length + " obj";
+
+  document.getElementById("projectCount").textContent = appState.projects.length;
+  document.getElementById("assetCount").textContent = sessionAssets.length;
+  document.getElementById("sceneObjCount").textContent = proj.entities.length;
+  document.getElementById("versionCount").textContent = (proj.versions || []).length;
+}
+
+function renderHomeProjects() {
+  const box = document.getElementById("homeProjectsList");
+  if (!box) return;
+  box.innerHTML = "";
+  appState.projects.slice(0, 5).forEach(p => {
+    const isActive = p.id === appState.activeProjectId;
+    const div = document.createElement("div");
+    div.className = "project" + (isActive ? " active-proj" : "");
+    div.innerHTML =
+      '<div class="thumb">' + escapeHtml((p.name || "DNZ").slice(0, 2).toUpperCase()) + "</div>" +
+      '<div><b>' + escapeHtml(p.name) + (isActive ? ' <span class="tag">Ativo</span>' : "") + "</b>" +
+      '<div class="meta">' + escapeHtml(p.genre) + " · " + (p.entities || []).length + " objeto(s)</div></div>" +
+      '<div class="proj-actions"><button onclick="selectProject(\'' + p.id + '\');go(\'studio\')">Abrir</button></div>';
+    box.append(div);
+  });
+}
+
+function renderProjectsAndVersions() {
+  const list = document.getElementById("allProjectsList");
+  const verList = document.getElementById("versionsList");
+  const badge = document.getElementById("projSectionBadge");
+  const active = getActiveProject();
+
+  if (badge) badge.textContent = appState.projects.length + (appState.projects.length === 1 ? " projeto" : " projetos");
+  if (list) {
+    list.innerHTML = "";
+    appState.projects.forEach(p => {
+      const isActive = p.id === appState.activeProjectId;
+      const row = document.createElement("div");
+      row.className = "project" + (isActive ? " active-proj" : "");
+      row.innerHTML =
+        '<div class="thumb">' + escapeHtml((p.name || "DNZ").slice(0, 2).toUpperCase()) + "</div>" +
+        '<div><b>' + escapeHtml(p.name) + (isActive ? ' <span class="tag">Ativo</span>' : "") + "</b>" +
+        '<div class="meta">' + escapeHtml(p.engine) + " · " + (p.versions || []).length + " versão(ões)</div></div>" +
+        '<div class="proj-actions">' +
+        '<button onclick="selectProject(\'' + p.id + '\');go(\'studio\')">Editar</button>' +
+        '<button class="danger" onclick="deleteProject(\'' + p.id + '\')">Excluir</button>' +
+        "</div>";
+      list.append(row);
+    });
+  }
+
+  if (verList && active) {
+    const versions = active.versions || [];
+    if (!versions.length) {
+      verList.innerHTML = '<div class="small muted" style="margin-top:10px">Nenhuma versão salva neste projeto ainda. Clique em "+ Nova Versão" para criar um checkpoint.</div>';
+    } else {
+      verList.innerHTML = "";
+      versions.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "version-card";
+        card.innerHTML =
+          '<div><b>' + escapeHtml(v.label) + "</b>" +
+          '<div class="small muted">' + escapeHtml(v.savedAt || "") + " · " + ((v.data && v.data.entities && v.data.entities.length) || 0) + " objeto(s)</div></div>" +
+          '<button class="small" onclick="restoreVersion(\'' + v.id + '\')">Restaurar</button>';
+        verList.append(card);
+      });
+    }
+  }
+}
+
+/* ---------- UPLOAD E COMPRESSÃO DE IMAGEM NO CHAT ---------- */
+function handleChatImageSelected(fileList) {
+  const file = fileList && fileList[0];
+  if (!file) return;
+  if (!/^image\//i.test(file.type)) {
+    alert("Selecione um arquivo de imagem válido (PNG, JPG ou WebP).");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    const img = new Image();
+    img.onload = function () {
+      const maxDim = 960;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+        else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = c.toDataURL("image/jpeg", 0.8);
+      const sizeKb = Math.round((dataUrl.length * 3) / 4 / 1024);
+      pendingChatImage = { dataUrl, name: file.name, sizeKb };
+      document.getElementById("chatImageThumb").src = dataUrl;
+      document.getElementById("chatImageName").textContent = file.name;
+      document.getElementById("chatImageMeta").textContent = w + "×" + h + " px · ~" + sizeKb + " KB (otimizada)";
+      document.getElementById("chatImagePreviewBar").classList.remove("hidden");
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  document.getElementById("chatGalleryInput").value = "";
+  document.getElementById("chatCameraInput").value = "";
+}
+
+function clearPendingImage() {
+  pendingChatImage = null;
+  const bar = document.getElementById("chatImagePreviewBar");
+  if (bar) bar.classList.add("hidden");
+}
+
+/* ---------- MODOS DE CONSTRUÇÃO & CONEXÃO COM BACKEND ---------- */
+const DEFAULT_WORKER_URL = "https://restless-snowflake-4cd2.purezanacara.workers.dev/api/chat";
+let isSendingChat = false;
+
+function setBuildMode(val) {
+  appState.buildMode = ["rapido", "detalhado", "maximo"].includes(val) ? val : "detalhado";
+  persistAppState();
+}
+
+function fillPrompt(text) {
+  const inp = document.getElementById("chatText");
+  if (inp) {
+    inp.value = text;
+    inp.focus();
+  }
+}
+
+function normalizeWorkerUrl(rawUrl) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return DEFAULT_WORKER_URL;
+  try {
+    const parsed = new URL(trimmed);
+    if (!parsed.pathname || parsed.pathname === "/") parsed.pathname = "/api/chat";
+    return parsed.toString();
+  } catch (e) {
+    return trimmed;
+  }
+}
+
+function saveEndpointSetting() {
+  const inp = document.getElementById("apiEndpointInput");
+  const normalized = normalizeWorkerUrl(inp ? inp.value : DEFAULT_WORKER_URL);
+  appState.apiEndpoint = normalized;
+  if (inp) inp.value = normalized;
+  persistAppState();
+  return normalized;
+}
+
+async function checkBackendHealth() {
+  const endpoint = saveEndpointSetting();
+  const badge = document.getElementById("apiStatusBadge");
+  const diag = document.getElementById("diagDetailsText");
+  badge.className = "tag warn";
+  badge.textContent = "IA da DNZ: verificando...";
+  try {
+    const res = await fetch(endpoint, { method: "GET" });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data && data.configured) {
+      badge.className = "tag ok";
+      badge.textContent = "IA da DNZ: pronta";
+      if (diag) diag.textContent = "Serviço online (v" + (data.version || "2.3") + "), provedores ativos: " + (data.providersCount || 1) + ", visão: " + (data.visionSupported ? "sim" : "não") + ".";
+    } else if (res.ok && data && data.configured === false) {
+      badge.className = "tag warn";
+      badge.textContent = "IA da DNZ: aguardando chave";
+      if (diag) diag.textContent = "Servidor alcançado, aguardando configuração de chave no ambiente do servidor.";
+    } else {
+      badge.className = "tag warn";
+      badge.textContent = "IA da DNZ: indisponível";
+      if (diag) diag.textContent = "Resposta HTTP " + res.status + " do serviço.";
+    }
+  } catch (err) {
+    badge.className = "tag warn";
+    badge.textContent = "IA da DNZ: offline";
+    if (diag) diag.textContent = "Falha de rede: " + (err && err.message ? err.message : "erro de conexão") + ".";
+  }
+}
+
+function detectIntentType(text) {
+  const v = (text || "").toLowerCase().trim();
+  if (/^(como|qual|quais|por que|porque|o que|quando|onde|você consegue|da para|dá para|explica|explique)/.test(v)) {
+    return "question";
+  }
+  if (/(crie|criar|adicione|adicionar|atualize|atualizar|mude|modifique|construa|implemente|remova|corrija|coloque|gere|faca|faça)/.test(v)) {
+    return "order";
+  }
+  return "ambiguous";
+}
+
+function classifyIntent() {
+  const raw = document.getElementById("intentText").value || "";
+  const type = detectIntentType(raw);
+  let msg = "Pedido aberto: a IA da DNZ avaliará o contexto antes de alterar o projeto.";
+  if (type === "question") {
+    msg = "Pergunta identificada: será respondida sem alterar os arquivos do projeto.";
+  } else if (type === "order") {
+    msg = "Comando de construção identificado: planejar visualmente, salvar checkpoint e construir arquivos.";
+  }
+  document.getElementById("intentResult").textContent = msg;
+}
+
+function extractSceneSuggestion(replyText) {
+  const match = replyText.match(/```json-scene\s*([\s\S]*?)```/i);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[1].trim());
+    if (parsed && Array.isArray(parsed.entities) && parsed.entities.length > 0) {
+      return {
+        summary: typeof parsed.summary === "string" ? parsed.summary : "Objetos sugeridos pela IA da DNZ",
+        entities: parsed.entities.slice(0, 12).map((e, idx) => ({
+          id: "ai-ent-" + Date.now() + "-" + idx,
+          name: String(e.name || ("Entidade " + (idx + 1))).slice(0, 50),
+          category: String(e.category || "Cenários e objetos"),
+          kind: String(e.kind || "prop"),
+          x: typeof e.x === "number" ? e.x : 80 + idx * 60,
+          y: typeof e.y === "number" ? e.y : 140,
+          color: typeof e.color === "string" ? e.color : "#22d3ee",
+          behavior: ["player", "patrol", "idle"].includes(e.behavior) ? e.behavior : "idle",
+          assetRef: ""
+        }))
+      };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function applySuggestedEntities() {
+  const proj = getActiveProject();
+  if (!proj || !pendingSuggestedEntities) return;
+  createCheckpoint("Antes de aplicar objetos da IA");
+  proj.entities.push(...pendingSuggestedEntities.entities);
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  renderEntities();
+  updateShellSummary();
+  refreshPreviewFrame();
+  addHistory("Objetos adicionados em " + proj.name + " (" + pendingSuggestedEntities.entities.length + ")");
+  discardSuggestedEntities();
+  alert("Objetos adicionados ao projeto ativo e checkpoint salvo.");
+}
+
+function discardSuggestedEntities() {
+  pendingSuggestedEntities = null;
+  document.getElementById("aiSuggestedSceneBox").classList.add("hidden");
+}
+
+const CTX_FILE_MAX = 9000, CTX_TOTAL_MAX = 16000;
+function buildFilesContext(proj) {
+  const files = (proj && proj.files) || {};
+  const names = Object.keys(files).filter(f => !f.endsWith("/.keep"));
+  const pri = f => ({ "index.html": 0, "main.js": 1, "style.css": 2 }[f] ?? 3);
+  names.sort((a, b) => pri(a) - pri(b) || a.localeCompare(b));
+  let left = CTX_TOTAL_MAX;
+  const contents = [];
+  for (const path of names) {
+    if (left <= 0) break;
+    const full = files[path], cut = Math.min(CTX_FILE_MAX, left, full.length);
+    contents.push({ path, content: full.slice(0, cut), truncated: cut < full.length });
+    left -= cut;
+  }
+  return { names, contents };
+}
+
+function describeFileOps(plan, proj) {
+  const lines = plan.operations.map(o => "• " + (o.action || "?") + " " + (o.path || "?") + (o.to ? " → " + o.to : ""));
+  const r = DNZFS.applyOps((proj && proj.files) || {}, plan.operations);
+  if (r.errors.length) lines.push("", "✖ Problemas (nada será aplicado): " + r.errors.join("; "));
+  if (r.needsApproval.length) lines.push("", "⚠ Exige sua aprovação: " + r.needsApproval.join("; "));
+  return lines.join("\n");
+}
+
+function applyFileOps(play) {
+  const proj = getActiveProject();
+  if (!proj || !pendingFileOps) return;
+  if (pendingFileOps.projectId !== proj.id) {
+    alert("Estas operações pertencem a outro projeto. Solicite novamente no projeto ativo.");
+    discardFileOps();
+    return;
+  }
+  const base = proj.files || {};
+  let r = DNZFS.applyOps(base, pendingFileOps.operations);
+  if (r.errors.length) { alert("Nada foi alterado. Problemas:\n- " + r.errors.join("\n- ")); return; }
+  if (r.needsApproval.length) {
+    if (!confirm("Estas ações substituem ou apagam arquivos existentes:\n- " + r.needsApproval.join("\n- ") + "\n\nUm checkpoint será criado antes. Continuar?")) return;
+    r = DNZFS.applyOps(base, pendingFileOps.operations, { approved: true });
+    if (!r.ok) { alert("Nada foi alterado: " + r.errors.join("; ")); return; }
+  }
+  createCheckpoint("Antes de aplicar construção da IA da DNZ");
+  proj.files = r.files;
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  refreshPreviewFrame();
+  updateShellSummary();
+  addHistory("Arquivos aplicados em " + proj.name + ": " + r.applied.join(", "));
+  discardFileOps();
+  if (play === true) openTestGame();
+}
+
+function discardFileOps() {
+  pendingFileOps = null;
+  const box = document.getElementById("aiFileOpsBox");
+  if (box) box.classList.add("hidden");
+}
+
+function showVisualPlan(planObj) {
+  const box = document.getElementById("visualPlanBox");
+  const summaryEl = document.getElementById("visualPlanSummary");
+  const badgeEl = document.getElementById("visualPlanStageBadge");
+  if (!box || !planObj || !planObj.visualPlan) return;
+  const vp = planObj.visualPlan;
+  const ents = Array.isArray(vp.entities)
+    ? vp.entities.map(e => e.name + " (" + (e.archetype || "modelo") + ": " + (e.parts || []).join(", ") + ")").join(" · ")
+    : "";
+  const env = Array.isArray(vp.environment) ? vp.environment.join(", ") : "";
+  summaryEl.textContent = "Tema: " + (vp.theme || "Jogo DNZ") + (ents ? " | Entidades: " + ents : "") + (env ? " | Cenário: " + env : "");
+  const st = planObj.stage;
+  if (st && typeof st.current === "number") {
+    badgeEl.textContent = "Etapa " + st.current + "/" + (st.total || st.current);
+  } else {
+    badgeEl.textContent = "Plano visual";
+  }
+  box.classList.remove("hidden");
+}
+
+function updateBuildStatusBar(opts) {
+  const bar = document.getElementById("buildStatusBar");
+  const title = document.getElementById("buildStatusTitle");
+  const detail = document.getElementById("buildStatusDetail");
+  const contBtn = document.getElementById("continueStageBtn");
+  const cancBtn = document.getElementById("cancelBuildBtn");
+  if (!bar) return;
+  if (!opts || opts.hidden) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  title.textContent = opts.title || "Construindo jogo...";
+  detail.textContent = opts.detail || "";
+  contBtn.classList.toggle("hidden", !opts.canContinue);
+  cancBtn.classList.toggle("hidden", !opts.canCancel);
+}
+
+function cancelActiveBuild() {
+  buildSession.cancelled = true;
+  buildSession.active = false;
+  buildSession.nextStage = null;
+  updateBuildStatusBar({ title: "Construção interrompida", detail: "O progresso salvo até este ponto foi preservado.", canContinue: false, canCancel: false });
+}
+
+function continueNextBuildStage() {
+  if (!buildSession.nextStage) return;
+  const st = buildSession.nextStage;
+  buildSession.nextStage = null;
+  sendChat({
+    overrideMessage: "Continue a construção na Etapa " + st.current + " de " + st.total + ": " + (st.nextStep || "aprofunde mecânicas, inimigos e acabamento visual."),
+    stageInfo: st
+  });
+}
+
+function setChatLoadingState(loading) {
+  isSendingChat = loading;
+  const input = document.getElementById("chatText");
+  const btn = document.getElementById("sendChatBtn");
+  if (input) input.disabled = loading;
+  if (btn) {
+    btn.disabled = loading;
+    btn.textContent = loading ? "Construindo..." : "Enviar";
+  }
+}
+
+async function sendChat(opts) {
+  if (isSendingChat) return;
+  const input = document.getElementById("chatText");
+  const msg = (opts && opts.overrideMessage) ? opts.overrideMessage : (input.value || "").trim();
+  const imgToSend = pendingChatImage ? pendingChatImage.dataUrl : null;
+  if (!msg && !imgToSend) return;
+
+  const proj = getActiveProject();
+  const endpoint = saveEndpointSetting();
+  const chat = document.getElementById("chat");
+  const badge = document.getElementById("apiStatusBadge");
+  const diag = document.getElementById("diagDetailsText");
+
+  buildSession.cancelled = false;
+  buildSession.active = true;
+  if (!(opts && opts.isRetry)) buildSession.attempts = 0;
+  buildSession.attempts++;
+
+  const displayMsg = msg || "Analisar imagem de referência e construir jogo";
+  if (!(opts && opts.silentUserBubble)) {
+    appendProjectMessage(proj, "user", displayMsg, { hasImage: Boolean(imgToSend) });
+  }
+  if (!opts || !opts.overrideMessage) input.value = "";
+  clearPendingImage();
+
+  const loadingBubble = document.createElement("div");
+  loadingBubble.className = "bubble ai loading";
+  loadingBubble.innerHTML = (imgToSend ? "Analisando imagem e planejando jogo" : "IA da DNZ construindo jogo") + '<span class="dots"></span>';
+  chat.append(loadingBubble);
+  chat.scrollTop = chat.scrollHeight;
+
+  updateBuildStatusBar({
+    title: imgToSend ? "Analisando projeto e referência visual..." : "Construindo jogo (" + appState.buildMode + ")...",
+    detail: "Tentativa " + buildSession.attempts + " de " + buildSession.maxAttempts,
+    canContinue: false,
+    canCancel: true
+  });
+  setChatLoadingState(true);
+
+  const intent = detectIntentType(displayMsg);
+  const fctx = buildFilesContext(proj);
+  const projectContext = {
+    name: proj.name,
+    genre: proj.genre,
+    engine: proj.engine,
+    orientation: proj.orientation,
+    entitiesCount: proj.entities.length,
+    files: fctx.names,
+    fileContents: fctx.contents,
+    entities: proj.entities.slice(0, 12).map(e => ({ name: e.name, category: e.category, behavior: e.behavior }))
+  };
+
+  const historyPayload = [
+    ...(proj.chatHistory || []).slice(-10),
+    { role: "user", content: displayMsg }
+  ];
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: displayMsg,
+        intent,
+        buildMode: appState.buildMode,
+        stage: (opts && opts.stageInfo) || null,
+        image: imgToSend,
+        history: historyPayload,
+        projectContext
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    loadingBubble.remove();
+
+    if (buildSession.cancelled) {
+      setChatLoadingState(false);
+      return;
+    }
+
+    if (res.ok && data && data.ok && data.reply) {
+      const rawReply = String(data.reply);
+      const cleanText = rawReply
+        .replace(/```json-(?:scene|ops|plan)[\s\S]*?```/gi, "")
+        .trim() || "Estrutura do jogo gerada pela IA da DNZ.";
+
+      appendProjectMessage(proj, "ai", cleanText);
+
+      proj.chatHistory = proj.chatHistory || [];
+      proj.chatHistory.push({ role: "user", content: displayMsg });
+      proj.chatHistory.push({ role: "assistant", content: cleanText });
+      if (proj.chatHistory.length > 24) proj.chatHistory = proj.chatHistory.slice(-24);
+      persistAppState();
+
+      if (badge) {
+        badge.className = "tag ok";
+        badge.textContent = "IA da DNZ: pronta";
+      }
+      if (diag && data.diagnostics) {
+        diag.textContent = "Última execução: provedor=" + (data.diagnostics.providerId || "padrão") + ", visão=" + (data.diagnostics.visionUsed ? "ativa" : "não");
+      }
+
+      const planObj = window.DNZFS ? DNZFS.extractVisualPlan(rawReply) : null;
+      if (planObj) showVisualPlan(planObj);
+
+      const suggestion = extractSceneSuggestion(rawReply);
+      if (suggestion) {
+        pendingSuggestedEntities = Object.assign({ projectId: proj.id }, suggestion);
+        document.getElementById("aiSuggestedSummary").textContent =
+          suggestion.summary + " (" + suggestion.entities.length + " objeto(s)).";
+        document.getElementById("aiSuggestedSceneBox").classList.remove("hidden");
+      }
+
+      const opsDiag = window.DNZFS ? DNZFS.diagnoseOps(rawReply) : { plan: null, error: "missing" };
+      const opsPlan = opsDiag.plan;
+      if (opsPlan) {
+        pendingFileOps = opsPlan;
+        pendingFileOps.projectId = proj.id;
+        document.getElementById("aiFileOpsSummary").textContent = opsPlan.summary;
+        document.getElementById("aiFileOpsList").textContent = describeFileOps(opsPlan, proj);
+        document.getElementById("aiFileOpsBox").classList.remove("hidden");
+        try { document.getElementById("aiFileOpsBox").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }
+
+      const stage = (planObj && planObj.stage) || (opsPlan && opsPlan.stage);
+      if (stage && stage.done === false && stage.nextStep) {
+        buildSession.nextStage = {
+          current: (stage.current || 1) + 1,
+          total: stage.total || 3,
+          nextStep: stage.nextStep
+        };
+        updateBuildStatusBar({
+          title: "Etapa " + (stage.current || 1) + " concluída",
+          detail: "Próxima etapa: " + stage.nextStep,
+          canContinue: true,
+          canCancel: false
+        });
+      } else {
+        buildSession.nextStage = null;
+        updateBuildStatusBar({
+          title: opsPlan ? "Construção pronta para aplicar" : "Análise concluída",
+          detail: opsPlan ? "Clique em 'Aplicar e TESTAR JOGO' abaixo para jogar." : "Pronto para novos comandos.",
+          canContinue: false,
+          canCancel: false
+        });
+      }
+
+      if (!opsPlan && (opsDiag.error === "truncated" || data.truncated)) {
+        appendProjectMessage(proj, "ai", "A resposta atingiu o limite de tamanho antes de concluir todos os arquivos. Você pode continuar por partes.", { error: true });
+      }
+      addHistory("Construção IA da DNZ concluída em " + proj.name);
+    } else {
+      const errDetail = (data && (data.error || data.message)) ? String(data.error || data.message) : ("Erro HTTP " + res.status);
+      appendProjectMessage(proj, "ai", "Não foi possível concluir agora: " + errDetail, { error: true });
+      if (badge) {
+        badge.className = "tag warn";
+        badge.textContent = "IA da DNZ: atenção";
+      }
+      updateBuildStatusBar({
+        title: "Falha na etapa atual",
+        detail: errDetail,
+        canContinue: false,
+        canCancel: false
+      });
+      addHistory("Erro na IA da DNZ: " + errDetail);
+    }
+  } catch (err) {
+    loadingBubble.remove();
+    const netMsg = err && err.message ? err.message : "erro de conexão";
+    appendProjectMessage(proj, "ai", "Falha de comunicação com o serviço da DNZ: " + netMsg, { error: true });
+    if (badge) {
+      badge.className = "tag warn";
+      badge.textContent = "IA da DNZ: offline";
+    }
+    updateBuildStatusBar({
+      title: "Sem conexão com o serviço",
+      detail: netMsg,
+      canContinue: false,
+      canCancel: false
+    });
+    addHistory("Falha de rede na IA da DNZ");
+  } finally {
+    buildSession.active = false;
+    setChatLoadingState(false);
+  }
+}
+
+/* ---------- ERROS DA PRÉVIA & TELA CHEIA ---------- */
+let pseudoFull = false;
+let previewErrors = [];
+function renderPreviewErrors() {
+  const box = document.getElementById("previewErrors");
+  if (!box) return;
+  document.getElementById("previewErrorsText").textContent = previewErrors.join("\n");
+  box.classList.toggle("hidden", previewErrors.length === 0);
+}
+function clearPreviewErrors() { previewErrors = []; renderPreviewErrors(); }
+function askAiToFixErrors() {
+  if (!previewErrors.length) return;
+  const errCopy = previewErrors.join("\n");
+  if (isGameFullscreen()) exitGameFullscreen();
+  go("assistant");
+  sendChat({
+    overrideMessage: "O jogo apresentou este erro na prévia. Corrija os arquivos do projeto mantendo tudo funcionando:\n" + errCopy
+  });
+}
+
+window.addEventListener("message", function (ev) {
+  const frame = document.getElementById("previewFrame");
+  if (frame && ev.source === frame.contentWindow && ev.data && ev.data.dnz === "escape" && pseudoFull) { exitGameFullscreen(); return; }
+  if (frame && ev.source === frame.contentWindow && ev.data && ev.data.dnz === "error") {
+    const msg = String(ev.data.msg || "");
+    addHistory("Erro na prévia do jogo: " + msg);
+    if (previewErrors.indexOf(msg) < 0 && previewErrors.length < 3) previewErrors.push(msg);
+    renderPreviewErrors();
+  }
+});
+
+function isGameFullscreen() {
+  return pseudoFull || !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function syncFullscreenUi() {
+  const shell = document.getElementById("frameShell");
+  const on = isGameFullscreen();
+  shell.classList.toggle("dnz-full", on);
+  document.body.classList.toggle("dnz-fs-lock", on);
+  const btn = document.getElementById("fullBtn");
+  if (btn) btn.textContent = on ? "✕ Estúdio" : "⛶ Tela cheia";
+  if (on) { try { document.getElementById("previewFrame").focus(); } catch (e) {} }
+  else {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+}
+function enterGameFullscreen() {
+  const shell = document.getElementById("frameShell");
+  const req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+  const lockOrientation = function () {
+    try {
+      const proj = getActiveProject();
+      const o = proj && effectiveOrientation(proj.orientation);
+      if (o && screen.orientation && screen.orientation.lock) screen.orientation.lock(o === "portrait" ? "portrait" : "landscape").catch(function () {});
+    } catch (e) {}
+  };
+  if (req) {
+    let p;
+    try { p = req.call(shell); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(function () { pseudoFull = false; syncFullscreenUi(); lockOrientation(); })
+      .catch(function () { pseudoFull = true; syncFullscreenUi(); });
+  } else {
+    pseudoFull = true; syncFullscreenUi();
+  }
+}
+function exitGameFullscreen() {
+  pseudoFull = false;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    try { Promise.resolve(ex.call(document)).catch(function () {}); } catch (e) {}
+  }
+  syncFullscreenUi();
+}
+function toggleGameFullscreen() {
+  if (isGameFullscreen()) exitGameFullscreen(); else enterGameFullscreen();
+}
+document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement) pseudoFull = false; syncFullscreenUi(); });
+document.addEventListener("webkitfullscreenchange", function () { if (!document.webkitFullscreenElement) pseudoFull = false; syncFullscreenUi(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pseudoFull) exitGameFullscreen(); });
+
+/* ---------- BIBLIOTECA & HISTÓRICO ---------- */
+function renderCategoryPills() {
+  const wrap = document.getElementById("categoryPills");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "small" + (selectedCategory === cat ? " selected" : "");
+    btn.textContent = cat;
+    btn.onclick = () => {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderLibrary();
+    };
+    wrap.append(btn);
+  });
+}
+
+function toggleNewCatalogForm() {
+  document.getElementById("newCatalogForm").classList.toggle("hidden");
+}
+
+function addCatalogItem() {
+  const name = (document.getElementById("catItemName").value || "").trim();
+  const category = document.getElementById("catItemCategory").value;
+  const info = (document.getElementById("catItemDesc").value || "").trim() || "Item demonstrativo adicionado manualmente";
+  if (!name) {
+    alert("Informe um nome para o item da biblioteca.");
+    return;
+  }
+  appState.customCatalog.unshift({
+    id: "custom-" + Date.now(),
+    name,
+    category,
+    kind: mapCategoryToKind(category),
+    color: "#38bdf8",
+    behavior: "idle",
+    info
+  });
+  document.getElementById("catItemName").value = "";
+  document.getElementById("catItemDesc").value = "";
+  toggleNewCatalogForm();
+  persistAppState();
+  renderLibrary();
+  addHistory("Item adicionado à biblioteca: " + name + " (" + category + ")");
+}
+
+function addAssets(files) {
+  for (const f of files) {
+    const ext = (f.name.split(".").pop() || "arq").toLowerCase();
+    sessionAssets.push({
+      id: "sess-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      name: f.name,
+      category: "Arquivos importados",
+      sizeMb: (f.size / 1024 / 1024).toFixed(2),
+      ext,
+      info: "Arquivo local da sessão (" + (f.size / 1024 / 1024).toFixed(2) + " MB)"
+    });
+  }
+  refreshAssetSelect();
+  updateShellSummary();
+  renderLibrary();
+  addHistory(files.length + " arquivo(s) importado(s) na sessão");
+}
+
+function addCatalogEntryToScene(entry) {
+  const proj = getActiveProject();
+  if (!proj) return;
+  proj.entities.push({
+    id: "ent-lib-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+    name: entry.name,
+    category: entry.category === "Arquivos importados" ? "Cenários e objetos" : entry.category,
+    kind: entry.kind || "prop",
+    x: 95 + ((proj.entities.length * 64) % 340),
+    y: entry.behavior === "player" ? 150 : 125 + ((proj.entities.length * 22) % 85),
+    color: entry.color || "#38bdf8",
+    behavior: entry.behavior || "idle",
+    assetRef: entry.category === "Arquivos importados" ? entry.name : ""
+  });
+  proj.updatedAt = new Date().toISOString();
+  persistAppState();
+  renderEntities();
+  updateShellSummary();
+  refreshPreviewFrame();
+  addHistory("Modelo da biblioteca adicionado à cena: " + entry.name);
+  alert('"' + entry.name + '" adicionado à cena do projeto "' + proj.name + '".');
+}
+
+function renderLibrary() {
+  const grid = document.getElementById("assetGrid");
+  if (!grid) return;
+  const q = ((document.getElementById("assetFilter") && document.getElementById("assetFilter").value) || "").toLowerCase().trim();
+
+  const allItems = [
+    ...sessionAssets,
+    ...appState.customCatalog,
+    ...DEMO_CATALOG
+  ];
+
+  const filtered = allItems.filter(item => {
+    const matchesCat = selectedCategory === "Todos" || item.category === selectedCategory;
+    const hay = (item.name + " " + item.category + " " + (item.info || "") + " " + (item.ext || "")).toLowerCase();
+    const matchesQuery = !q || hay.includes(q);
+    return matchesCat && matchesQuery;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="small muted">Nenhum item encontrado para o filtro selecionado.</div>';
+    return;
+  }
+
+  grid.innerHTML = "";
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "asset";
+    const badgeText = item.category === "Arquivos importados" ? (item.ext || "ARQ").toUpperCase() : "DEMO";
+    card.innerHTML =
+      '<div class="asset-top"><span class="symbol">' + escapeHtml(badgeText) + '</span><span class="small muted">' + escapeHtml(item.category) + "</span></div>" +
+      "<b>" + escapeHtml(item.name) + "</b>" +
+      "<small>" + escapeHtml(item.info || "") + "</small>";
+
+    const actions = document.createElement("div");
+    actions.className = "asset-actions";
+    const addBtn = document.createElement("button");
+    addBtn.className = "small";
+    addBtn.textContent = "Usar na cena";
+    addBtn.onclick = () => addCatalogEntryToScene(item);
+    actions.append(addBtn);
+    card.append(actions);
+    grid.append(card);
+  });
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  if (!list) return;
+  if (!appState.history.length) {
+    list.innerHTML = '<div class="historyrow"><span class="muted">Sem registros no histórico.</span><span class="muted small">—</span></div>';
+    return;
+  }
+  list.innerHTML = "";
+  appState.history.forEach(h => {
+    const row = document.createElement("div");
+    row.className = "historyrow";
+    const s1 = document.createElement("span");
+    s1.textContent = h.text;
+    const s2 = document.createElement("span");
+    s2.className = "muted small";
+    s2.textContent = h.time || "";
+    row.append(s1, s2);
+    list.append(row);
+  });
+}
+
+function clearHistoryLog() {
+  appState.history = [];
+  persistAppState();
+  renderHistory();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+document.getElementById("apiEndpointInput").value = normalizeWorkerUrl(appState.apiEndpoint || DEFAULT_WORKER_URL);
+document.getElementById("buildModeSelect").value = appState.buildMode || "detalhado";
+loadActiveProjectToStudio();
+renderProjectChat();
+renderHomeProjects();
+renderProjectsAndVersions();
+renderCategoryPills();
+renderLibrary();
+renderHistory();
+refreshAssetSelect();
+syncBackButton();
+</script>
+</body>
+</html>
